@@ -41,20 +41,26 @@
   .sky { position: fixed; inset: 0; pointer-events: none; z-index: -1; transition: background .6s;
     background: radial-gradient(circle at 80% 8%, #3d3486 0%, #2c2464 30%, #1b1640 75%); }
   body.bg2 .sky { background: radial-gradient(circle at 80% 8%, #2e4270 0%, #1d2a4a 35%, #0f1428 80%); }
-  body.bg3 .sky { background: radial-gradient(circle at 80% 8%, #1e5466 0%, #123a4a 35%, #081a24 80%); }
-  body.bg4 .sky { background: radial-gradient(circle at 50% 30%, #6a2020 0%, #4a1414 35%, #1a0606 85%); }
-  body.bg5 .sky { background: radial-gradient(circle at 50% 40%, #b8320c 0%, #7a1a0a 35%, #2a0505 85%); }
+  body.bg3 .sky { background: radial-gradient(circle at 80% 8%, #6a7aa8 0%, #34406a 35%, #141a34 80%); }
+  body.bg4 .sky { background: radial-gradient(circle at 80% 8%, #1e5466 0%, #123a4a 35%, #081a24 80%); }
+  body.bg5 .sky { background: radial-gradient(circle at 50% 30%, #3e5a4a 0%, #22342c 40%, #0a1210 85%); }
+  body.bg6 .sky { background: radial-gradient(circle at 50% 30%, #6a2020 0%, #4a1414 35%, #1a0606 85%); }
+  body.bg7 .sky { background: radial-gradient(circle at 50% 40%, #b8320c 0%, #7a1a0a 35%, #2a0505 85%); }
   .moon {
     position: absolute; right: 18px; top: 112px; width: 52px; height: 52px; border-radius: 50%;
     background: #ffe9a8; box-shadow: 0 0 40px 10px rgba(255,233,168,0.35); transition: opacity .6s;
   }
-  body.bg4 .moon, body.bg5 .moon { opacity: 0; }
-  body.bg4 .star, body.bg5 .star { opacity: 0 !important; animation: none; }
+  body.bg6 .moon, body.bg7 .moon { opacity: 0; }
+  body.bg5 .moon { background: #e8f4c8; box-shadow: 0 0 40px 14px rgba(200,255,200,0.3); }
+  body.bg6 .star, body.bg7 .star { opacity: 0 !important; animation: none; }
+  .flake { position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: .85; display: none; animation: snow linear infinite; }
+  body.bg3 .flake { display: block; }
+  @keyframes snow { to { transform: translate(30px, 105vh); } }
   .star { position: absolute; width: 3px; height: 3px; background: #fff; border-radius: 50%; opacity: .7; animation: twinkle 3s infinite; }
   @keyframes twinkle { 50% { opacity: .15; } }
   .scenery { position: absolute; left: 0; right: 0; top: 150px; height: 230px; width: 100%; }
   .scenery g { display: none; }
-  body.bg1 .scenery .g1, body.bg2 .scenery .g2, body.bg3 .scenery .g3, body.bg4 .scenery .g4, body.bg5 .scenery .g5 { display: inline; }
+  body.bg1 .scenery .g1, body.bg2 .scenery .g2, body.bg3 .scenery .g3, body.bg4 .scenery .g4, body.bg5 .scenery .g5, body.bg6 .scenery .g6, body.bg7 .scenery .g7 { display: inline; }
   .flicker { animation: flick 1.2s ease-in-out infinite alternate; transform-origin: bottom; }
   @keyframes flick { from { transform: scaleY(1); } to { transform: scaleY(1.12); } }
 
@@ -158,7 +164,7 @@
   @keyframes flee { 0% { transform: none; opacity: 1; } 30% { transform: rotate(-12deg) scale(1.05); opacity: 1; } 100% { transform: translateX(160%) rotate(25deg) scale(.6); opacity: 0; } }
   @keyframes fly { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 1; transform: translateY(calc(var(--sh) * -0.62)) rotate(720deg); } }
 
-  .question { display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 54px; margin-top: 8px; line-height: 1; }
+  .question { text-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 12px rgba(0,0,0,.5); display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 54px; margin-top: 8px; line-height: 1; }
   .question .op { color: var(--gold); }
   .question #qterms { display: flex; align-items: center; gap: 10px; }
   .question.long { font-size: 44px; gap: 8px; } .question.long #qterms { gap: 6px; }
@@ -284,19 +290,31 @@
       <path d="M210 172 V110 M200 130 L210 112 L220 130Z" stroke="rgba(3,6,18,0.7)" stroke-width="6"/>
     </g>
     <g class="g3">
+      <path d="M0 200 L0 120 L70 50 L120 96 L190 30 L260 104 L320 64 L400 118 L400 200Z" fill="rgba(20,30,60,0.75)"/>
+      <path d="M70 50 L54 66 L64 64 L72 72 L82 62 L90 68Z M190 30 L170 52 L182 50 L192 58 L202 48 L214 54Z M320 64 L304 80 L316 78 L324 86 L334 76 L342 82Z" fill="rgba(240,248,255,0.9)"/>
+      <path d="M0 200 V172 Q100 160 200 170 T400 166 V200Z" fill="rgba(170,190,225,0.4)"/>
+    </g>
+    <g class="g4">
       <path d="M0 200 V162 Q50 156 100 162 T200 162 T300 162 T400 162 V200Z" fill="rgba(10,60,80,0.6)"/>
       <path d="M110 164 Q118 100 160 78 Q190 56 222 76 Q262 92 282 164Z" fill="rgba(2,10,14,0.8)"/>
       <ellipse cx="178" cy="112" rx="11" ry="13" fill="rgba(0,0,0,0.9)"/><ellipse cx="216" cy="112" rx="11" ry="13" fill="rgba(0,0,0,0.9)"/>
       <path d="M182 140 Q197 152 212 140 Q197 160 182 140Z" fill="rgba(0,0,0,0.9)"/>
     </g>
-    <g class="g4" fill="rgba(10,0,0,0.75)">
+    <g class="g5" fill="rgba(2,8,6,0.8)">
+      <path d="M0 200 V174 H400 V200Z"/>
+      <path d="M40 174 V140 Q40 130 52 130 H60 Q72 130 72 140 V174Z M120 174 V132 Q120 122 132 122 H142 Q154 122 154 132 V174Z M250 174 V144 Q250 134 262 134 H270 Q282 134 282 144 V174Z M330 174 V136 Q330 126 342 126 H350 Q362 126 362 136 V174Z"/>
+      <path d="M92 174 V112 M100 174 V120 M204 174 V108 M212 174 V118 M302 174 V116" stroke="rgba(2,8,6,0.8)" stroke-width="4"/>
+      <path d="M370 174 V90 Q372 70 360 56 M372 110 Q388 96 394 80 M366 96 Q348 86 342 72" stroke="rgba(2,8,6,0.85)" stroke-width="6" fill="none"/>
+      <path d="M0 168 Q60 156 120 166 T240 162 T400 164 V176 H0Z" fill="rgba(180,220,190,0.15)"/>
+    </g>
+    <g class="g6" fill="rgba(10,0,0,0.75)">
       <path d="M0 200 V176 H400 V200Z"/>
       <rect x="106" y="66" width="22" height="120"/><rect x="272" y="66" width="22" height="120"/>
       <path d="M76 58 Q200 36 324 58 L328 74 Q200 52 72 74Z"/>
       <rect x="96" y="90" width="208" height="12"/>
       <rect x="140" y="102" width="120" height="74" fill="rgba(40,0,0,0.6)"/>
     </g>
-    <g class="g5">
+    <g class="g7">
       <path class="flicker" d="M0 200 V160 Q10 120 22 160 Q34 110 48 160 Q60 126 72 160 Q86 100 100 160 Q112 130 124 160 Q138 108 152 160 Q164 124 176 160 Q190 96 204 160 Q216 128 228 160 Q242 104 256 160 Q268 126 280 160 Q294 112 308 160 Q320 130 332 160 Q346 102 360 160 Q372 128 384 160 Q394 120 400 150 V200Z" fill="rgba(255,90,0,0.35)"/>
       <path d="M0 200 V176 Q20 150 40 176 Q62 144 84 176 Q106 152 128 176 Q150 140 172 176 Q194 154 216 176 Q238 142 260 176 Q282 152 304 176 Q326 144 348 176 Q370 154 400 172 V200Z" fill="rgba(60,0,0,0.7)"/>
     </g>
@@ -941,9 +959,162 @@
         <ellipse cx="96" cy="70" rx="10" ry="2.5" fill="#fff" opacity=".35"/>`;
       return open + s + '</svg>';
     }
-    return open + '</svg>';
+    return yokaiSVG2(id, face);
   }
   // ==YOKAI-ART-END==
+  // ==YOKAI2-ART-START==
+  Object.assign(ONI, {
+    yukionna:   { name: 'ゆきおんな',   yokai: true, size: 'm', lines: ['ふふふ…', 'こおらせて あげる'] },
+    nekomata:   { name: 'ねこまた',     yokai: true, lines: ['ニャハハ!', 'シャーッ!'] },
+    nurarihyon: { name: 'ぬらりひょん', yokai: true, lines: ['ほっほっほ', 'おじゃまするよ'] },
+    gashadokuro:{ name: 'がしゃどくろ', yokai: true, size: 'xl', boss: 2, lines: ['ガシャガシャ!', 'カタカタカタ…'] },
+  });
+  ONI_ORDER.length = 0;
+  ONI_ORDER.push(...Object.keys(ONI));
+
+  function yokaiSVG2(id, face) {
+    const n = ++gid;
+    const open = '<svg viewBox="0 0 160 180" xmlns="http://www.w3.org/2000/svg">';
+    let s = '';
+
+    if (id === 'yukionna') {
+      const line = '#7890b0';
+      s += `<defs>
+        <radialGradient id="sk${n}" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e4f0fa"/><stop offset="1" stop-color="#a8c0d8"/></radialGradient>
+        <linearGradient id="km${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#cfe4f4" stop-opacity=".95"/><stop offset="1" stop-color="#8aaed0" stop-opacity="0"/></linearGradient>
+        <filter id="bl${n}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+        <ellipse cx="80" cy="90" rx="62" ry="80" fill="#bfe4ff" opacity=".25" filter="url(#bl${n})"/>
+        ${[[22, 40], [138, 30], [14, 110], [146, 120], [30, 160], [132, 76]].map(([x, y]) =>
+          `<path d="M${x - 5} ${y} H${x + 5} M${x} ${y - 5} V${y + 5} M${x - 4} ${y - 4} L${x + 4} ${y + 4} M${x + 4} ${y - 4} L${x - 4} ${y + 4}" stroke="#dff2ff" stroke-width="1.5" stroke-linecap="round"/>`).join('')}
+        <path d="M50 40 Q48 8 80 6 Q112 8 110 40 L118 132 Q106 124 100 132 L100 62 Q80 52 60 62 L60 132 Q54 124 42 132Z" fill="#121018"/>
+        <path d="M48 100 Q80 88 112 100 L126 178 L34 178Z" fill="url(#km${n})" stroke="#b0c8e0" stroke-width="1.5"/>
+        <path d="M48 100 Q22 122 24 166 L44 156 Q42 128 56 110Z M112 100 Q138 122 136 166 L116 156 Q118 128 104 110Z" fill="url(#km${n})" stroke="#b0c8e0" stroke-width="1.5"/>
+        <path d="M66 94 L80 120 L94 94" stroke="#8ab4dc" stroke-width="3" fill="none"/>
+        <rect x="52" y="122" width="56" height="9" fill="#9cc8ec" opacity=".85"/>
+        <ellipse cx="80" cy="50" rx="20" ry="24" fill="url(#sk${n})" stroke="${line}" stroke-width="1.8"/>
+        <path d="M58 44 Q60 22 80 22 Q100 22 102 44 Q94 32 80 34 Q66 32 58 44Z" fill="#121018"/>
+        <path d="M60 44 Q58 70 62 96 M100 44 Q102 70 98 96" stroke="#121018" stroke-width="5" fill="none"/>`;
+      if (face === 'oops') {
+        s += yEye(n, 72, 50, 5.5, 5.5, '#000', 'oops', false, line) + yEye(n, 88, 50, 5.5, 5.5, '#000', 'oops', false, line) + wavyMouth(80, 64, 10, '#6a6aa0');
+      } else if (face === 'laugh') {
+        s += `<path d="M67 51 q5 -5 10 0 M83 51 q5 -5 10 0" stroke="#121018" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <ellipse cx="80" cy="63" rx="3" ry="3.5" fill="#5a4a8a"/>
+          <path d="M84 62 Q104 56 114 66 Q126 62 132 72 Q120 84 104 76 Q92 74 84 66Z" fill="#e6f6ff" opacity=".85" stroke="#b8dcf4"/>
+          <circle cx="120" cy="70" r="1.6" fill="#fff"/><circle cx="108" cy="68" r="1.4" fill="#fff"/>`;
+      } else {
+        s += `<path d="M66 50 Q72 45 78 50 Q72 53 66 50Z M82 50 Q88 45 94 50 Q88 53 82 50Z" fill="#fff" stroke="#5a6a8a" stroke-width="1"/>
+          <circle cx="72.5" cy="49.5" r="2.2" fill="#3aa8ff"/><circle cx="88.5" cy="49.5" r="2.2" fill="#3aa8ff"/>
+          <path d="M65 45 L77 47 M95 45 L83 47" stroke="#121018" stroke-width="1.5"/>
+          <path d="M76 63 Q80 65 84 63 Q80 61 76 63Z" fill="#7a6ab0"/>`;
+      }
+      return open + s + '</svg>';
+    }
+
+    if (id === 'nekomata') {
+      const line = '#0a0a10';
+      s += yDefs(n, '#7a7a8c', '#3a3a4a', '#16161e');
+      s += `<path d="M98 150 Q146 140 138 100 Q134 80 148 66" stroke="${line}" stroke-width="13" fill="none" stroke-linecap="round"/>
+        <path d="M98 150 Q146 140 138 100 Q134 80 148 66" stroke="#3a3a4a" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M94 152 Q128 120 114 92 Q106 76 120 58" stroke="${line}" stroke-width="13" fill="none" stroke-linecap="round"/>
+        <path d="M94 152 Q128 120 114 92 Q106 76 120 58" stroke="#3a3a4a" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <ellipse cx="148" cy="58" rx="7" ry="10" fill="#b070ff" opacity=".8" filter="url(#bl${n})"/>
+        <ellipse cx="120" cy="50" rx="7" ry="10" fill="#b070ff" opacity=".8" filter="url(#bl${n})"/>
+        <ellipse cx="64" cy="166" rx="13" ry="9" fill="url(#g${n})" stroke="${line}" stroke-width="2"/>
+        <ellipse cx="96" cy="166" rx="13" ry="9" fill="url(#g${n})" stroke="${line}" stroke-width="2"/>
+        <ellipse cx="80" cy="128" rx="30" ry="36" fill="url(#g${n})" stroke="${line}" stroke-width="2.5"/>
+        <ellipse cx="80" cy="134" rx="17" ry="24" fill="#d8d4e4" opacity=".85"/>
+        <path d="M56 110 Q40 104 34 90" stroke="${line}" stroke-width="15" stroke-linecap="round" fill="none"/>
+        <path d="M56 110 Q40 104 34 90" stroke="#3a3a4a" stroke-width="11" stroke-linecap="round" fill="none"/>
+        <path d="M104 110 Q120 104 126 90" stroke="${line}" stroke-width="15" stroke-linecap="round" fill="none"/>
+        <path d="M104 110 Q120 104 126 90" stroke="#3a3a4a" stroke-width="11" stroke-linecap="round" fill="none"/>
+        <circle cx="32" cy="88" r="8" fill="#d8d4e4" stroke="${line}" stroke-width="1.5"/><circle cx="128" cy="88" r="8" fill="#d8d4e4" stroke="${line}" stroke-width="1.5"/>
+        <path d="M26 92 l-3 5 M31 95 l-1 6 M36 94 l1 5 M134 92 l3 5 M129 95 l1 6 M124 94 l-1 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M48 54 L42 16 L72 40Z" fill="url(#g${n})" stroke="${line}" stroke-width="2"/><path d="M52 46 L48 26 L64 40Z" fill="#e88aa8"/>
+        <path d="M112 54 L118 16 L88 40Z" fill="url(#g${n})" stroke="${line}" stroke-width="2"/><path d="M108 46 L112 26 L96 40Z" fill="#e88aa8"/>
+        <ellipse cx="80" cy="66" rx="38" ry="32" fill="url(#g${n})" stroke="${line}" stroke-width="2.5"/>
+        <ellipse cx="80" cy="80" rx="16" ry="11" fill="#d8d4e4" opacity=".9"/>`;
+      s += yEye(n, 63, 62, 10, 9, '#ffd400', face, true, line) + yEye(n, 97, 62, 10, 9, '#ffd400', face, true, line);
+      s += `<path d="M77 74 L83 74 L80 78Z" fill="#ff8aa8"/>
+        <path d="M46 76 L64 78 M46 84 L64 82 M114 76 L96 78 M114 84 L96 82" stroke="#e8e8f0" stroke-width="1.2"/>`;
+      if (face === 'laugh') s += `<path d="M68 81 Q80 100 92 81 Q80 86 68 81Z" fill="#5a0a14" stroke="${line}"/><path d="M71 82 l2 6 l2 -5 M85 82 l2 5 l2 -6" fill="#fff" stroke="#fff"/>`;
+      else if (face === 'oops') s += wavyMouth(80, 84, 16, '#e8e8f0');
+      else s += `<path d="M72 80 Q76 86 80 80 Q84 86 88 80" stroke="#e8e8f0" stroke-width="2" fill="none"/><path d="M74 82 l1.5 4 l1.5 -3.5 M83 82.5 l1.5 3.5 l1.5 -4" fill="#fff" stroke="#fff" stroke-width=".8"/>`;
+      return open + s + '</svg>';
+    }
+
+    if (id === 'nurarihyon') {
+      const line = '#8a5030';
+      const [kDef, kBody] = kimono(n, '#7a5aa0', '#2a1a3a', '#1a0a2a');
+      s += yDefs(n, '#ffe8cc', '#f0c49a', '#b8805a').replace('</defs>', kDef + '</defs>') + kBody;
+      s += `<path d="M58 104 Q80 96 102 104 L104 116 Q80 108 56 116Z" fill="#1a0a2a"/>
+        <circle cx="62" cy="122" r="5" fill="none" stroke="#e0c060" stroke-width="1.5"/><circle cx="98" cy="122" r="5" fill="none" stroke="#e0c060" stroke-width="1.5"/>
+        <ellipse cx="50" cy="68" rx="6" ry="8" fill="url(#sk${n})" stroke="${line}" stroke-width="1.5"/>
+        <path d="M54 76 Q40 44 58 20 Q80 -4 114 8 Q138 20 128 52 Q122 76 104 86 Q84 96 68 90 Q56 86 54 76Z" fill="url(#sk${n})" stroke="${line}" stroke-width="2.5"/>
+        <ellipse cx="96" cy="22" rx="16" ry="8" fill="#fff" opacity=".4" transform="rotate(-15 96 22)"/>
+        <path d="M84 30 Q100 22 118 30 M80 40 Q100 32 122 42" stroke="${line}" stroke-width="1.3" fill="none" opacity=".6"/>
+        <path d="M56 64 Q60 56 76 58 M86 58 Q98 54 104 62" stroke="#f8f8f4" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <ellipse cx="80" cy="74" rx="6" ry="5" fill="#e8aa80" stroke="${line}" stroke-width="1.2"/>`;
+      if (face === 'oops') {
+        s += yEye(n, 66, 64, 5, 5, '#000', 'oops', false, line) + yEye(n, 94, 64, 5, 5, '#000', 'oops', false, line) + wavyMouth(80, 84, 14, line);
+      } else if (face === 'laugh') {
+        s += `<path d="M61 65 q5 -5 10 0 M89 65 q5 -5 10 0" stroke="#2a1a10" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path d="M70 81 Q80 94 90 81 Q80 84 70 81Z" fill="#5a0a14"/>`;
+      } else {
+        s += `<path d="M60 65 Q66 62 72 65 Q66 68 60 65Z M88 65 Q94 62 100 65 Q94 68 88 65Z" fill="#fff" stroke="#5a3a20" stroke-width="1"/>
+          <circle cx="67" cy="65" r="2" fill="#2a1a10"/><circle cx="95" cy="65" r="2" fill="#2a1a10"/>
+          <path d="M60 63 Q66 60 72 63 M88 63 Q94 60 100 63" stroke="${line}" stroke-width="1.6" fill="none"/>
+          <path d="M70 82 Q80 86 90 80" stroke="#5a2a10" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+      }
+      s += `<path d="M72 88 Q80 104 88 88 Q80 92 72 88Z" fill="#f8f8f4" stroke="#c8c8c0" stroke-width="1"/>`;
+      return open + s + '</svg>';
+    }
+
+    if (id === 'gashadokuro') {
+      const bone = `url(#bn${n})`, line = '#5a5038';
+      s += `<defs>
+        <radialGradient id="bn${n}" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#fffdf0"/><stop offset=".6" stop-color="#e6dcc0"/><stop offset="1" stop-color="#9a8e70"/></radialGradient>
+        <filter id="bl${n}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+        <filter id="gw${n}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter></defs>
+        <ellipse cx="80" cy="96" rx="76" ry="86" fill="#6a2aa0" opacity=".45" filter="url(#gw${n})"/>
+        <path d="M80 116 V180" stroke="${line}" stroke-width="12" stroke-linecap="round"/>
+        <path d="M80 116 V180" stroke="#e6dcc0" stroke-width="8" stroke-linecap="round"/>`;
+      for (let y = 130; y <= 170; y += 10) {
+        s += `<path d="M80 ${y} Q52 ${y - 8} 44 ${y + 6} M80 ${y} Q108 ${y - 8} 116 ${y + 6}" stroke="${line}" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path d="M80 ${y} Q52 ${y - 8} 44 ${y + 6} M80 ${y} Q108 ${y - 8} 116 ${y + 6}" stroke="#ece2c8" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+      }
+      s += `<path d="M38 124 Q80 114 122 124" stroke="${line}" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <path d="M38 124 Q80 114 122 124" stroke="#ece2c8" stroke-width="5" fill="none" stroke-linecap="round"/>
+        ${[[38, 124, 18, 92], [122, 124, 142, 92]].map(([x1, y1, x2, y2]) => `
+          <path d="M${x1} ${y1} L${x2} ${y2}" stroke="${line}" stroke-width="9" stroke-linecap="round"/>
+          <path d="M${x1} ${y1} L${x2} ${y2}" stroke="#ece2c8" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="${x1}" cy="${y1}" r="7" fill="${bone}" stroke="${line}" stroke-width="1.5"/>
+          ${[-14, -5, 4, 13].map(d => `<path d="M${x2} ${y2} l${d * 0.6} -16" stroke="${line}" stroke-width="5" stroke-linecap="round"/><path d="M${x2} ${y2} l${d * 0.6} -16" stroke="#ece2c8" stroke-width="2.6" stroke-linecap="round"/>`).join('')}
+          <circle cx="${x2}" cy="${y2}" r="7" fill="${bone}" stroke="${line}" stroke-width="1.5"/>`).join('')}
+        <path d="M30 58 Q28 6 80 4 Q132 6 130 58 Q130 82 114 92 L112 102 H48 L46 92 Q30 82 30 58Z" fill="${bone}" stroke="${line}" stroke-width="2.5"/>
+        <path d="M44 34 Q50 20 64 16" stroke="#fff" stroke-width="4" opacity=".6" fill="none" stroke-linecap="round"/>
+        <path d="M100 20 l-6 10 l5 6" stroke="${line}" stroke-width="1.5" fill="none"/>`;
+      if (face === 'oops') {
+        s += `<ellipse cx="60" cy="58" rx="14" ry="15" fill="#1a1010"/><ellipse cx="100" cy="58" rx="14" ry="15" fill="#1a1010"/>
+          ${[60, 100].map(x => `<path d="M${x} 58 m-1 0 a1 1 0 1 1 2 0 a3 3 0 1 1 -6 0 a5 5 0 1 1 10 0 a7 7 0 1 1 -14 0" stroke="#ffd0d0" stroke-width="1.6" fill="none"/>`).join('')}`;
+      } else {
+        const ry = face === 'laugh' ? 12 : 16;
+        s += `<path d="M46 52 Q60 ${60 - ry} 74 56 Q72 ${58 + ry} 60 ${58 + ry * 0.8} Q46 ${58 + ry * 0.5} 46 52Z" fill="#1a1010"/>
+          <path d="M114 52 Q100 ${60 - ry} 86 56 Q88 ${58 + ry} 100 ${58 + ry * 0.8} Q114 ${58 + ry * 0.5} 114 52Z" fill="#1a1010"/>
+          <circle cx="62" cy="62" r="6" fill="#ff2020" opacity=".7" filter="url(#bl${n})"/><circle cx="98" cy="62" r="6" fill="#ff2020" opacity=".7" filter="url(#bl${n})"/>
+          <circle cx="62" cy="62" r="2.4" fill="#ffd0a0"/><circle cx="98" cy="62" r="2.4" fill="#ffd0a0"/>`;
+      }
+      s += `<path d="M75 74 L80 86 L85 74 Q80 70 75 74Z" fill="#1a1010"/>`;
+      for (let x = 52; x < 108; x += 8) s += `<rect x="${x}" y="92" width="7" height="11" rx="1.5" fill="#fffbea" stroke="${line}" stroke-width="1"/>`;
+      const jd = face === 'laugh' ? 12 : face === 'oops' ? 4 : 2;
+      if (face === 'laugh') s += `<path d="M52 103 H108 V${103 + jd} H52Z" fill="#1a1010"/>`;
+      s += `<path d="M50 ${103 + jd} Q80 ${116 + jd} 110 ${103 + jd} L108 ${116 + jd} Q80 ${130 + jd} 52 ${116 + jd}Z" fill="${bone}" stroke="${line}" stroke-width="2"
+        ${face === 'oops' ? 'transform="rotate(6 80 110)"' : ''}/>`;
+      for (let x = 56; x < 104; x += 8) s += `<rect x="${x}" y="${104 + jd}" width="7" height="8" rx="1.5" fill="#fffbea" stroke="${line}" stroke-width="1" ${face === 'oops' ? 'transform="rotate(6 80 110)"' : ''}/>`;
+      return open + s + '</svg>';
+    }
+    return open + '</svg>';
+  }
+  // ==YOKAI2-ART-END==
 
 
   const NINJA_SVG = `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
@@ -981,7 +1152,7 @@
     { name: 'みならい', desc: 'こたえが 10まで ・ よるの やま', color: '#d4ffe4',
       enemies: ['koni_red', 'koni_blue', 'koni_yellow', 'koni_green', 'karakasa', 'chouchin', 'ittan'], boss: ['koni_boss'],
       gen: () => { const s = ri(5, 10); const a = ri(1, s - 1); return [a, s - a]; } },
-    { name: 'げにん', desc: '10と いくつ・20まで ・ おにの むら', color: '#bfe8ff',
+    { name: 'げにん', desc: '10と いくつ ・ おにの むら', color: '#bfe8ff',
       enemies: ['akaoni', 'aooni', 'midorioni', 'hitotsume_kozou', 'kappa', 'nopperabou'], boss: ['aka_boss'],
       gen: () => {
         const r = Math.random();
@@ -990,26 +1161,40 @@
         const t = ri(11, 17), o = ri(1, 19 - t);                                  // 13+4(くりあがりなし)
         return Math.random() < .5 ? [t, o] : [o, t];
       } },
-    { name: 'ちゅうにん', desc: 'くりあがり ・ おにがしま', color: '#ffd6e8',
-      enemies: ['kurooni', 'murasakioni', 'hitotsume', 'nurikabe', 'rokurokubi'], boss: ['ooni', 'daitengu'],
+    { name: 'ちゅうにん', desc: 'くりあがり(9と8) ・ ゆきやま', color: '#e4f2ff',
+      enemies: ['yukionna', 'nekomata', 'aooni', 'hitotsume_kozou', 'ittan'], boss: ['daitengu'],
+      gen: () => { const a = Math.random() < .6 ? 9 : 8; const b = ri(11 - a, 9); return Math.random() < .5 ? [a, b] : [b, a]; } },
+    { name: 'じょうにん', desc: 'くりあがり ・ おにがしま', color: '#ffd6e8',
+      enemies: ['kurooni', 'murasakioni', 'hitotsume', 'nurikabe', 'kappa'], boss: ['ooni'],
       gen: () => { let a, b; do { a = ri(2, 9); b = ri(2, 9); } while (a + b <= 10); return [a, b]; } },
-    { name: 'じょうにん', desc: '3つの かず ・ じごくの もん', color: '#ffe9a8',
-      enemies: ['kinoni', 'mitsume', 'honoo', 'rokurokubi'], boss: ['gozu', 'mezu'],
+    { name: 'かしら', desc: '3つの かず ・ はかば', color: '#d8f0c8',
+      enemies: ['rokurokubi', 'nurarihyon', 'nopperabou', 'chouchin', 'nekomata', 'yukionna'], boss: ['gashadokuro'],
       gen: () => {
-        if (Math.random() < 0.3) return LEVELS[2].gen();                          // くりあがり
         if (Math.random() < 0.4) { const a = ri(1, 9); const c = ri(1, 9); return [a, 10 - a, c]; } // 7+3+5
         let n; do { n = [ri(1, 9), ri(1, 9), ri(1, 9)]; } while (n[0] + n[1] + n[2] > 20);
         return n;
       } },
-    { name: 'とうりょう', desc: 'おおきな かず ・ じごく', color: '#ffb199',
-      enemies: ['akaoni', 'aooni', 'midorioni', 'kurooni', 'murasakioni', 'hitotsume', 'kinoni', 'mitsume', 'honoo',
-        'karakasa', 'chouchin', 'ittan', 'hitotsume_kozou', 'kappa', 'nopperabou', 'nurikabe', 'rokurokubi'], boss: ['enma'],
+    { name: 'とうりょう', desc: 'おおきな かず ・ じごくの もん', color: '#ffe9a8',
+      enemies: ['kinoni', 'mitsume', 'honoo', 'rokurokubi'], boss: ['gozu', 'mezu'],
       gen: () => {
         const r = Math.random();
-        if (r < 0.25) { const a = ri(1, 8); return [a * 10, ri(1, 9 - a) * 10]; }   // 30+40
-        if (r < 0.5) { const t = ri(2, 8) * 10 + ri(1, 8), o = ri(1, 9 - (t % 10)); return [t, o]; } // 23+5
-        if (r < 0.75) { const t = ri(1, 8) * 10 + ri(2, 9); let o; do { o = ri(2, 9); } while ((t % 10) + o <= 10); return [t, o]; } // 27+5(くりあがり)
-        return LEVELS[3].gen();                                                     // 3つの かず
+        if (r < 0.3) { const a = ri(1, 8); return [a * 10, ri(1, 9 - a) * 10]; }   // 30+40
+        if (r < 0.65) { const t = ri(2, 8) * 10 + ri(1, 8), o = ri(1, 9 - (t % 10)); return [t, o]; } // 23+5
+        const t = ri(1, 8) * 10 + ri(2, 9); let o; do { o = ri(2, 9); } while ((t % 10) + o <= 10); return [t, o]; // 27+5(くりあがり)
+      } },
+    { name: 'でんせつ', desc: 'ぜんぶ まぜて ・ じごく', color: '#ffb199',
+      enemies: ['akaoni', 'aooni', 'midorioni', 'kurooni', 'murasakioni', 'hitotsume', 'kinoni', 'mitsume', 'honoo',
+        'karakasa', 'chouchin', 'ittan', 'hitotsume_kozou', 'kappa', 'nopperabou', 'nurikabe', 'rokurokubi',
+        'yukionna', 'nekomata', 'nurarihyon'], boss: ['enma'],
+      gen: () => {
+        const r = Math.random();
+        if (r < 0.3) {                                                             // 23+45(くりあがりなし)
+          const a = ri(1, 7) * 10 + ri(1, 8), b = ri(1, 8 - Math.floor(a / 10)) * 10 + ri(1, 9 - (a % 10));
+          return [a, b];
+        }
+        if (r < 0.55) return LEVELS[5].gen();
+        if (r < 0.8) return LEVELS[4].gen();
+        return LEVELS[3].gen();
       } },
   ];
   const STAGES_PER_LEVEL = 3;  // 1レベルの巻物の数
@@ -1023,6 +1208,12 @@
   function normalize(d) {
     const s = freshSave();
     if (d && typeof d === 'object') {
+      if (Array.isArray(d.scrolls) && d.scrolls.length === 5) {
+        // 5レベル時代の記録: くりあがり→3と4、3つのかず→5、おおきなかず→6
+        const o = d.scrolls;
+        d = Object.assign({}, d, { scrolls: [o[0], o[1], o[2], o[2], o[3], o[4], 0],
+          unlockedTo: [1, 2, 4, 5, 6][Math.max(1, Math.min(5, d.unlockedTo | 0 || 1)) - 1] });
+      }
       if (Array.isArray(d.scrolls)) s.scrolls = LEVELS.map((_, i) => Math.max(0, Math.min(STAGES_PER_LEVEL, d.scrolls[i] | 0)));
       if (typeof d.totalClears === 'number') s.totalClears = Math.max(0, d.totalClears | 0);
       if (typeof d.sound === 'boolean') s.sound = d.sound;
@@ -1126,6 +1317,16 @@
       s.style.top = Math.random() * 45 + '%';
       s.style.animationDelay = (Math.random() * 3) + 's';
       sky.appendChild(s);
+    }
+    for (let i = 0; i < 30; i++) {
+      const f = document.createElement('div');
+      f.className = 'flake';
+      f.style.left = Math.random() * 100 + '%';
+      const z = 3 + Math.random() * 5;
+      f.style.width = f.style.height = z + 'px';
+      f.style.animationDuration = (5 + Math.random() * 6) + 's';
+      f.style.animationDelay = (-Math.random() * 10) + 's';
+      sky.appendChild(f);
     }
   })();
 
