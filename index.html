@@ -7,9 +7,6 @@
 <title>にんじゃ たしざん</title>
 <style>
   :root {
-    --bg1: #1b1640;
-    --bg2: #2c2464;
-    --moon: #ffe9a8;
     --ink: #fffaf0;
     --accent: #ff6b4a;
     --accent2: #4ad0a8;
@@ -18,11 +15,12 @@
     --card-strong: rgba(255,255,255,0.14);
     --key: #fffaf0;
     --key-ink: #2c2464;
+    --sh: 170px; /* 鬼を表示する場所の高さ */
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: #1b1640; }
   html, body {
     margin: 0; height: 100%;
-    background: radial-gradient(circle at 80% 8%, #3d3486 0%, var(--bg2) 30%, var(--bg1) 75%) fixed;
     color: var(--ink);
     font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "M PLUS Rounded 1c", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
     font-weight: 700;
@@ -37,44 +35,56 @@
     padding: max(12px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
   }
   .screen.active { display: flex; }
-  button { font: inherit; border: none; cursor: pointer; touch-action: manipulation; }
+  button { font: inherit; border: none; cursor: pointer; touch-action: manipulation; color: inherit; }
 
-  /* ---------- 背景の月と星 ---------- */
-  .sky { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+  /* ---------- 背景(レベルごとに かわる) ---------- */
+  .sky { position: fixed; inset: 0; pointer-events: none; z-index: -1; transition: background .6s;
+    background: radial-gradient(circle at 80% 8%, #3d3486 0%, #2c2464 30%, #1b1640 75%); }
+  body.bg2 .sky { background: radial-gradient(circle at 80% 8%, #2e4270 0%, #1d2a4a 35%, #0f1428 80%); }
+  body.bg3 .sky { background: radial-gradient(circle at 80% 8%, #1e5466 0%, #123a4a 35%, #081a24 80%); }
+  body.bg4 .sky { background: radial-gradient(circle at 50% 30%, #6a2020 0%, #4a1414 35%, #1a0606 85%); }
+  body.bg5 .sky { background: radial-gradient(circle at 50% 40%, #b8320c 0%, #7a1a0a 35%, #2a0505 85%); }
   .moon {
-    position: absolute; right: 24px; top: 40px; width: 70px; height: 70px; border-radius: 50%;
-    background: var(--moon); box-shadow: 0 0 40px 10px rgba(255,233,168,0.35);
+    position: absolute; right: 18px; top: 112px; width: 52px; height: 52px; border-radius: 50%;
+    background: #ffe9a8; box-shadow: 0 0 40px 10px rgba(255,233,168,0.35); transition: opacity .6s;
   }
+  body.bg4 .moon, body.bg5 .moon { opacity: 0; }
+  body.bg4 .star, body.bg5 .star { opacity: 0 !important; animation: none; }
   .star { position: absolute; width: 3px; height: 3px; background: #fff; border-radius: 50%; opacity: .7; animation: twinkle 3s infinite; }
   @keyframes twinkle { 50% { opacity: .15; } }
+  .scenery { position: absolute; left: 0; right: 0; top: 150px; height: 230px; width: 100%; }
+  .scenery g { display: none; }
+  body.bg1 .scenery .g1, body.bg2 .scenery .g2, body.bg3 .scenery .g3, body.bg4 .scenery .g4, body.bg5 .scenery .g5 { display: inline; }
+  .flicker { animation: flick 1.2s ease-in-out infinite alternate; transform-origin: bottom; }
+  @keyframes flick { from { transform: scaleY(1); } to { transform: scaleY(1.12); } }
 
   /* ---------- タイトル画面 ---------- */
-  .title-wrap { text-align: center; margin-top: 18px; }
-  .title-wrap h1 { margin: 6px 0 0; font-size: 40px; letter-spacing: 2px; text-shadow: 0 4px 0 #120e2c; }
+  .title-wrap { text-align: center; margin-top: 10px; }
+  .title-wrap h1 { margin: 4px 0 0; font-size: 40px; letter-spacing: 2px; text-shadow: 0 4px 0 #120e2c; }
   .title-wrap h1 span { color: var(--gold); }
-  .title-wrap p { margin: 6px 0 0; font-size: 16px; opacity: .85; }
-  .hero { display: flex; justify-content: center; align-items: flex-end; gap: 6px; height: 120px; }
+  .title-wrap p { margin: 4px 0 0; font-size: 16px; opacity: .85; }
+  .hero { display: flex; justify-content: center; align-items: flex-end; gap: 4px; height: 130px; }
   .hero .ninja { width: 96px; }
-  .hero .ghost { width: 70px; animation: float 2.4s ease-in-out infinite; }
+  .hero .oni { height: 128px; animation: bob 2.4s ease-in-out infinite; }
+  .hero .oni svg { height: 100%; width: auto; display: block; }
 
-  .scroll-total {
-    margin: 10px auto 4px; display: inline-flex; align-items: center; gap: 8px;
-    background: var(--card); padding: 6px 14px; border-radius: 999px; font-size: 16px;
+  .home-row { display: flex; gap: 8px; justify-content: center; margin: 10px 0 2px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--card); padding: 6px 14px; border-radius: 999px; font-size: 15px;
   }
-  .scroll-total svg { width: 26px; height: 26px; }
+  .pill svg { width: 24px; height: 24px; }
+  button.pill { background: rgba(255,107,74,0.25); border: 2px solid rgba(255,107,74,0.7); }
 
   .levels { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 8px 2px 4px; }
   .level-btn {
     display: flex; align-items: center; gap: 12px; width: 100%;
-    background: var(--card-strong); color: var(--ink); border-radius: 18px; padding: 12px 14px; text-align: left;
+    background: var(--card-strong); border-radius: 18px; padding: 10px 14px; text-align: left;
     box-shadow: 0 4px 0 rgba(0,0,0,0.35); transition: transform .08s;
   }
   .level-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.35); }
   .level-btn.locked { opacity: .45; }
-  .level-badge {
-    flex: 0 0 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
-    font-size: 15px; color: #1b1640;
-  }
+  .level-badge { flex: 0 0 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; font-size: 15px; color: #1b1640; }
   .level-info { flex: 1; min-width: 0; }
   .level-name { font-size: 20px; }
   .level-desc { font-size: 13px; opacity: .8; margin-top: 2px; }
@@ -83,52 +93,72 @@
   .lock { font-size: 22px; }
 
   .footer-row { display: flex; justify-content: center; padding-top: 8px; }
-  .small-btn {
-    background: transparent; color: rgba(255,255,255,0.55); font-size: 13px; padding: 8px 12px;
+  .hold-btn {
+    position: relative; overflow: hidden;
+    background: transparent; color: rgba(255,255,255,0.6); font-size: 13px; padding: 8px 14px;
     border: 1px solid rgba(255,255,255,0.25); border-radius: 999px;
   }
+  .hold-btn .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(255,204,51,0.35); }
+  .hold-btn.holding .fill { width: 100%; transition: width 1.2s linear; }
+  .hold-btn span { position: relative; }
+  .toast {
+    position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); background: rgba(0,0,0,.8);
+    padding: 10px 16px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
 
   /* ---------- 問題画面 ---------- */
   .topbar { display: flex; align-items: center; gap: 10px; }
-  .back-btn {
-    width: 46px; height: 46px; border-radius: 14px; background: var(--card-strong); color: var(--ink); font-size: 22px;
-  }
-  .topbar .lv { flex: 1; font-size: 17px; }
-  .sound-btn {
-    width: 46px; height: 46px; border-radius: 14px; background: var(--card-strong); color: var(--ink); font-size: 22px;
-  }
+  .back-btn, .sound-btn { width: 46px; height: 46px; border-radius: 14px; background: var(--card-strong); font-size: 22px; flex: 0 0 46px; }
   .sound-btn.off { opacity: .55; }
   .home-sound { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 16px; z-index: 2; }
-  .progress { display: flex; gap: 4px; margin-top: 10px; justify-content: center; }
-  .progress .pip { width: 24px; height: 24px; }
+  .topbar .lv { flex: 1; font-size: 17px; }
+  .progress { position: relative; z-index: 5; display: flex; gap: 4px; margin-top: 10px; justify-content: center; align-items: center; }
+  .progress .pip { width: 22px; height: 22px; }
   .progress .pip svg { width: 100%; height: 100%; }
+  .progress .boss-pip { width: 30px; height: 30px; font-size: 22px; line-height: 30px; text-align: center; filter: grayscale(1) opacity(.5); }
+  .progress .boss-pip.done { filter: none; }
 
-  .stage { position: relative; height: 150px; display: flex; justify-content: center; align-items: center; margin-top: 4px; }
-  .ghost svg { overflow: visible; display: block; filter: drop-shadow(0 0 10px rgba(170,190,255,.35)); }
-  .stage .ghost { width: 120px; animation: float 2.4s ease-in-out infinite; }
-  .stage .ghost.hit { animation: poof .55s forwards; }
-  .stage .ghost.laugh { animation: wobble .5s; }
-  .stage .ghost.enter { animation: enter .45s ease-out, float 2.4s ease-in-out .45s infinite; }
-  .shuriken {
-    position: absolute; width: 46px; height: 46px; left: 50%; bottom: -40px; margin-left: -23px; opacity: 0;
-  }
+  .stage { position: relative; height: var(--sh); display: flex; justify-content: center; align-items: flex-end; margin-top: 4px; }
+  #oniWrap { display: flex; align-items: flex-end; justify-content: center; height: 100%; }
+  .oni { animation: bob 2.4s ease-in-out infinite; transform-origin: bottom center; }
+  .oni svg { height: 100%; width: auto; display: block; overflow: visible; filter: drop-shadow(0 6px 6px rgba(0,0,0,.45)); }
+  .oni.s  { height: calc(var(--sh) * 0.80); }
+  .oni.m  { height: calc(var(--sh) * 0.92); }
+  .oni.l  { height: calc(var(--sh) * 1.0); }
+  .oni.xl { height: calc(var(--sh) * 1.06); }
+  .oni.hit { animation: flee .8s ease-in forwards; }
+  .oni.hurt { animation: hurt .5s; }
+  .oni.laugh { animation: wobble .5s; }
+  .oni.enter { animation: enter .45s ease-out, bob 2.4s ease-in-out .45s infinite; }
+  .oni.boss-enter { animation: bossIn .8s cubic-bezier(.3,1.6,.6,1), bob 2.4s ease-in-out .8s infinite; }
+  .shuriken { position: absolute; width: 46px; height: 46px; left: 50%; bottom: -40px; margin-left: -23px; opacity: 0; z-index: 3; }
   .shuriken.fly { animation: fly .4s ease-in forwards; }
   .bubble {
-    position: absolute; top: 2px; right: 10px; background: #fff; color: #2c2464; padding: 6px 12px; border-radius: 14px;
-    font-size: 16px; opacity: 0; transform: scale(.6); transition: all .2s;
+    position: absolute; top: 4px; right: 4px; background: #fff; color: #2c2464; padding: 6px 12px; border-radius: 14px;
+    font-size: 16px; opacity: 0; transform: scale(.6); transition: all .2s; z-index: 4;
   }
   .bubble.show { opacity: 1; transform: scale(1); }
+  .hp { position: absolute; top: 0; left: 4px; display: none; align-items: center; gap: 4px; z-index: 4;
+    background: rgba(0,0,0,.45); padding: 5px 8px; border-radius: 10px; font-size: 13px; }
+  .hp.show { display: flex; }
+  .hp .seg { width: 26px; height: 12px; border-radius: 4px; background: #ff3b30; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); transition: background .3s; }
+  .hp .seg.empty { background: rgba(255,255,255,.2); box-shadow: none; }
+  .banner { position: fixed; left: 0; right: 0; top: 30%; text-align: center; font-size: min(30px, 7vw); color: #ffdf4a; z-index: 15;
+    background: linear-gradient(90deg, transparent, rgba(40,0,0,.85) 15%, rgba(40,0,0,.85) 85%, transparent); padding: 14px 0; white-space: nowrap;
+    text-shadow: 0 0 10px #ff2a00, 0 4px 0 #5a0000; display: none; pointer-events: none; }
+  .banner.show { display: block; animation: bannerIn 1.4s ease-out forwards; }
+  @keyframes bannerIn { 0% { transform: scale(2.5); opacity: 0; } 20% { transform: scale(1); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 
-  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-  @keyframes wobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes wobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
   @keyframes enter { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  @keyframes poof { 0% { transform: scale(1); opacity: 1; } 40% { transform: scale(1.2) rotate(15deg); opacity: .9; } 100% { transform: scale(.1) rotate(180deg); opacity: 0; } }
-  @keyframes fly { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 1; transform: translateY(-120px) rotate(720deg); } }
+  @keyframes bossIn { from { transform: translateY(-60%) scale(1.3); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes hurt { 0%,100% { transform: none; filter: none; } 20% { transform: translateX(-10px); filter: brightness(2.2); } 50% { transform: translateX(10px); } 80% { transform: translateX(-5px); filter: brightness(1.6); } }
+  @keyframes flee { 0% { transform: none; opacity: 1; } 30% { transform: rotate(-12deg) scale(1.05); opacity: 1; } 100% { transform: translateX(160%) rotate(25deg) scale(.6); opacity: 0; } }
+  @keyframes fly { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 1; transform: translateY(calc(var(--sh) * -0.62)) rotate(720deg); } }
 
-  .question {
-    display: flex; justify-content: center; align-items: center; gap: 10px;
-    font-size: 54px; margin-top: 6px; line-height: 1;
-  }
+  .question { display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 54px; margin-top: 8px; line-height: 1; }
   .question .op { color: var(--gold); }
   .answer-box {
     min-width: 92px; height: 72px; border-radius: 16px; background: rgba(255,255,255,0.12);
@@ -144,73 +174,127 @@
   .message.bad { color: #ffb4a3; }
 
   .hint-area { min-height: 64px; display: flex; justify-content: center; align-items: center; }
-  .hint-btn {
-    background: transparent; color: var(--gold); border: 2px solid var(--gold); border-radius: 999px;
-    padding: 8px 18px; font-size: 16px;
-  }
+  .hint-btn { background: transparent; color: var(--gold); border: 2px solid var(--gold); border-radius: 999px; padding: 8px 18px; font-size: 16px; }
   .dots { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
-  .dot-group { display: grid; grid-template-columns: repeat(5, 16px); gap: 4px; }
+  .dot-group { display: grid; gap: 4px; }
   .dot { width: 16px; height: 16px; border-radius: 50%; }
   .dot.a { background: #ff8a65; }
   .dot.b { background: #64d8cb; }
   .dots .plus { font-size: 22px; color: var(--gold); }
 
-  .keypad {
-    margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-  }
-  .key {
-    height: 66px; border-radius: 18px; background: var(--key); color: var(--key-ink); font-size: 32px;
-    box-shadow: 0 5px 0 #b9b2d8; transition: transform .06s;
-  }
+  .keypad { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .key { height: 66px; border-radius: 18px; background: var(--key); color: var(--key-ink); font-size: 32px; box-shadow: 0 5px 0 #b9b2d8; transition: transform .06s; }
   .key:active { transform: translateY(4px); box-shadow: 0 1px 0 #b9b2d8; }
   .key.del { background: #d9d4ee; font-size: 20px; }
   .key.go { background: var(--accent); color: #fff; font-size: 20px; box-shadow: 0 5px 0 #b8432a; }
   .key.go:active { box-shadow: 0 1px 0 #b8432a; }
   .key.go:disabled { opacity: .45; }
 
-  /* ---------- クリア画面・確認 ---------- */
+  /* ---------- クリア画面 ---------- */
   .center-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
   .clear-title { font-size: 30px; line-height: 1.4; }
   .big-scroll { width: 150px; animation: getScroll 1s ease-out; }
   @keyframes getScroll { 0% { transform: scale(0) rotate(-40deg); } 70% { transform: scale(1.2) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
   .clear-sub { font-size: 18px; opacity: .9; line-height: 1.6; }
-  .main-btn {
-    width: 100%; max-width: 320px; height: 64px; border-radius: 20px; font-size: 22px;
-    background: var(--accent); color: #fff; box-shadow: 0 5px 0 #b8432a;
-  }
-  .main-btn.sub { background: var(--card-strong); color: var(--ink); box-shadow: 0 5px 0 rgba(0,0,0,.35); }
+  .main-btn { width: 100%; max-width: 320px; height: 64px; border-radius: 20px; font-size: 22px; background: var(--accent); color: #fff; box-shadow: 0 5px 0 #b8432a; }
+  .main-btn.sub { background: var(--card-strong); box-shadow: 0 5px 0 rgba(0,0,0,.35); }
   .main-btn:active { transform: translateY(4px); box-shadow: none; }
   .unlock-note { color: var(--gold); font-size: 18px; }
 
-  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; padding: 24px; z-index: 10; }
+  /* ---------- 鬼ずかん ---------- */
+  .zukan-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px 2px; align-content: start; }
+  .zcard { background: var(--card); border-radius: 16px; padding: 8px 4px 6px; text-align: center; }
+  .zcard .pic { height: 110px; display: flex; justify-content: center; align-items: flex-end; }
+  .zcard .pic svg { height: 100%; width: auto; }
+  .zcard.unseen .pic { filter: brightness(0) opacity(.4); }
+  .zcard .nm { font-size: 12px; margin-top: 4px; min-height: 30px; line-height: 1.25; }
+  .zcard .ct { font-size: 11px; opacity: .7; }
+  .zcard.boss { background: rgba(255,80,40,0.15); border: 1px solid rgba(255,120,60,.5); }
+
+  /* ---------- おうちのひと せってい ---------- */
+  .settings-body { flex: 1; overflow-y: auto; padding: 8px 2px 20px; font-weight: 500; }
+  .settings-body h2 { font-size: 22px; margin: 6px 0 4px; }
+  .sec { background: var(--card); border-radius: 16px; padding: 14px; margin-top: 12px; }
+  .sec h3 { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
+  .sec p.note { margin: 0 0 10px; font-size: 13px; opacity: .8; line-height: 1.6; }
+  .seg-row { display: flex; gap: 6px; }
+  .seg-row button { flex: 1; height: 44px; border-radius: 12px; background: var(--card-strong); font-size: 18px; font-weight: 700; }
+  .seg-row button.on { background: var(--gold); color: #1b1640; }
+  .lv-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.08); }
+  .lv-row:first-of-type { border-top: none; }
+  .lv-row .nm { flex: 1; font-size: 15px; font-weight: 700; }
+  .stepper { display: flex; align-items: center; gap: 6px; }
+  .stepper button { width: 40px; height: 40px; border-radius: 10px; background: var(--card-strong); font-size: 22px; }
+  .stepper .v { width: 30px; text-align: center; font-size: 18px; font-weight: 700; }
+  textarea.code { width: 100%; height: 72px; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.3);
+    color: #fff; font: 13px/1.4 monospace; padding: 8px; resize: none; user-select: text; -webkit-user-select: text; }
+  .sbtn { height: 46px; padding: 0 16px; border-radius: 12px; background: var(--accent2); color: #10302a; font-size: 15px; font-weight: 700; margin-top: 8px; }
+  .sbtn.gray { background: var(--card-strong); color: var(--ink); }
+  .sbtn.red { background: #d9483a; color: #fff; }
+  .sbtn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .result { font-size: 14px; margin-top: 8px; min-height: 20px; }
+  .result.ok { color: var(--accent2); } .result.ng { color: #ffb4a3; }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; padding: 24px; z-index: 30; }
   .modal-bg.show { display: flex; }
   .modal { background: #2c2464; border-radius: 20px; padding: 22px; width: 100%; max-width: 340px; text-align: center; }
   .modal p { font-size: 17px; line-height: 1.6; margin: 0 0 16px; }
   .modal .row { display: flex; gap: 10px; }
   .modal .row button { flex: 1; height: 52px; border-radius: 14px; font-size: 17px; }
   .modal .yes { background: var(--accent); color: #fff; }
-  .modal .no { background: var(--card-strong); color: var(--ink); }
+  .modal .no { background: var(--card-strong); }
 
   .confetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 5; pointer-events: none; animation: fall linear forwards; }
   @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 
   @media (min-height: 880px) {
-    .stage { height: 200px; } .stage .ghost { width: 150px; }
-    .question { font-size: 64px; margin-top: 14px; } .answer-box { height: 82px; min-width: 104px; }
-    .key { height: 76px; font-size: 36px; } .hint-area { min-height: 80px; }
-    .message { margin-top: 14px; }
+    :root { --sh: 215px; }
+    .question { font-size: 62px; margin-top: 14px; } .answer-box { height: 80px; min-width: 104px; }
+    .key { height: 74px; font-size: 36px; } .hint-area { min-height: 74px; }
+    .message { margin-top: 12px; }
   }
   @media (max-height: 760px) {
-    .stage { height: 120px; } .stage .ghost { width: 96px; }
+    :root { --sh: 140px; }
     .question { font-size: 46px; } .answer-box { height: 62px; }
     .key { height: 58px; } .hint-area { min-height: 54px; }
-    .hero { height: 96px; } .hero .ninja { width: 80px; } .title-wrap h1 { font-size: 34px; }
+    .hero { height: 100px; } .hero .ninja { width: 76px; } .hero .oni { height: 98px; } .title-wrap h1 { font-size: 34px; }
   }
 </style>
 </head>
-<body>
+<body class="bg0">
 
-<div class="sky" id="sky"><div class="moon"></div></div>
+<div class="sky" id="sky">
+  <div class="moon"></div>
+  <svg class="scenery" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+    <g class="g1" fill="rgba(5,3,20,0.55)">
+      <path d="M0 200 L0 130 L60 78 L110 118 L170 48 L240 120 L300 82 L400 138 L400 200Z"/>
+      <path d="M0 200 L0 170 L80 140 L160 168 L250 136 L340 166 L400 150 L400 200Z" fill="rgba(5,3,20,0.75)"/>
+    </g>
+    <g class="g2" fill="rgba(3,6,18,0.7)">
+      <path d="M0 200 V172 H400 V200Z"/>
+      <path d="M24 172 V138 L56 112 L88 138 V172Z M110 172 V128 L150 98 L190 128 V172Z M250 172 V136 L284 108 L318 136 V172Z M340 172 V146 L366 124 L392 146 V172Z"/>
+      <rect x="134" y="142" width="12" height="14" fill="rgba(255,190,80,0.55)"/><rect x="272" y="146" width="10" height="12" fill="rgba(255,190,80,0.45)"/>
+      <path d="M210 172 V110 M200 130 L210 112 L220 130Z" stroke="rgba(3,6,18,0.7)" stroke-width="6"/>
+    </g>
+    <g class="g3">
+      <path d="M0 200 V162 Q50 156 100 162 T200 162 T300 162 T400 162 V200Z" fill="rgba(10,60,80,0.6)"/>
+      <path d="M110 164 Q118 100 160 78 Q190 56 222 76 Q262 92 282 164Z" fill="rgba(2,10,14,0.8)"/>
+      <ellipse cx="178" cy="112" rx="11" ry="13" fill="rgba(0,0,0,0.9)"/><ellipse cx="216" cy="112" rx="11" ry="13" fill="rgba(0,0,0,0.9)"/>
+      <path d="M182 140 Q197 152 212 140 Q197 160 182 140Z" fill="rgba(0,0,0,0.9)"/>
+    </g>
+    <g class="g4" fill="rgba(10,0,0,0.75)">
+      <path d="M0 200 V176 H400 V200Z"/>
+      <rect x="106" y="66" width="22" height="120"/><rect x="272" y="66" width="22" height="120"/>
+      <path d="M76 58 Q200 36 324 58 L328 74 Q200 52 72 74Z"/>
+      <rect x="96" y="90" width="208" height="12"/>
+      <rect x="140" y="102" width="120" height="74" fill="rgba(40,0,0,0.6)"/>
+    </g>
+    <g class="g5">
+      <path class="flicker" d="M0 200 V160 Q10 120 22 160 Q34 110 48 160 Q60 126 72 160 Q86 100 100 160 Q112 130 124 160 Q138 108 152 160 Q164 124 176 160 Q190 96 204 160 Q216 128 228 160 Q242 104 256 160 Q268 126 280 160 Q294 112 308 160 Q320 130 332 160 Q346 102 360 160 Q372 128 384 160 Q394 120 400 150 V200Z" fill="rgba(255,90,0,0.35)"/>
+      <path d="M0 200 V176 Q20 150 40 176 Q62 144 84 176 Q106 152 128 176 Q150 140 172 176 Q194 154 216 176 Q238 142 260 176 Q282 152 304 176 Q326 144 348 176 Q370 154 400 172 V200Z" fill="rgba(60,0,0,0.7)"/>
+    </g>
+  </svg>
+</div>
 
 <!-- タイトル画面 -->
 <section class="screen active" id="home">
@@ -218,11 +302,14 @@
   <div class="title-wrap">
     <div class="hero" id="heroArt"></div>
     <h1>にんじゃ <span>たしざん</span></h1>
-    <p>たしざんで おばけを たいじしよう!</p>
-    <div class="scroll-total" id="scrollTotal"></div>
+    <p>たしざんで おにを たいじしよう!</p>
+    <div class="home-row">
+      <div class="pill" id="scrollTotal"></div>
+      <button class="pill" id="zukanBtn"></button>
+    </div>
   </div>
   <div class="levels" id="levelList"></div>
-  <div class="footer-row"><button class="small-btn" id="resetBtn">きろくを けす</button></div>
+  <div class="footer-row"><button class="hold-btn" id="parentBtn"><div class="fill"></div><span>⚙ おうちのひと(ながおし)</span></button></div>
 </section>
 
 <!-- 問題画面 -->
@@ -234,7 +321,8 @@
   </div>
   <div class="progress" id="progress"></div>
   <div class="stage">
-    <div id="ghostWrap"></div>
+    <div class="hp" id="hp"></div>
+    <div id="oniWrap"></div>
     <div class="shuriken" id="shuriken"></div>
     <div class="bubble" id="bubble"></div>
   </div>
@@ -250,7 +338,7 @@
 <!-- クリア画面 -->
 <section class="screen" id="clear">
   <div class="center-col">
-    <div class="clear-title">おばけを<br>ぜんぶ たいじした!</div>
+    <div class="clear-title">おにを<br>ぜんぶ たいじした!</div>
     <div id="clearScroll"></div>
     <div class="clear-sub" id="clearSub"></div>
     <div class="unlock-note" id="unlockNote"></div>
@@ -258,6 +346,53 @@
     <button class="main-btn sub" id="homeBtn">レベルを えらぶ</button>
   </div>
 </section>
+
+<!-- 鬼ずかん -->
+<section class="screen" id="zukan">
+  <div class="topbar">
+    <button class="back-btn" id="zukanBack" aria-label="もどる">←</button>
+    <div class="lv" id="zukanTitle">おにずかん</div>
+  </div>
+  <div class="zukan-grid" id="zukanGrid"></div>
+</section>
+
+<!-- おうちのひと せってい -->
+<section class="screen" id="settings">
+  <div class="topbar">
+    <button class="back-btn" id="settingsBack" aria-label="もどる">←</button>
+    <div class="lv">おうちのひと せってい</div>
+  </div>
+  <div class="settings-body">
+    <div class="sec">
+      <h3>どのレベルから遊べるか</h3>
+      <p class="note">選んだレベルまで、巻物がなくても最初から遊べるようにします。</p>
+      <div class="seg-row" id="unlockSeg"></div>
+    </div>
+    <div class="sec">
+      <h3>レベルごとの巻物の数</h3>
+      <p class="note">0〜3個で調整できます。3個そろうと次のレベルが開きます。</p>
+      <div id="scrollRows"></div>
+    </div>
+    <div class="sec">
+      <h3>引き継ぎコード(機種変更・別のブラウザ用)</h3>
+      <p class="note">このコードをメモやLINEなどに保存しておき、新しい環境で「コードを読み込む」に貼り付けると、巻物・遊べるレベル・鬼ずかん・音の設定を引き継げます。</p>
+      <textarea class="code" id="exportCode" readonly></textarea>
+      <div class="sbtn-row"><button class="sbtn" id="copyBtn">コードをコピー</button></div>
+      <div class="result" id="copyResult"></div>
+      <textarea class="code" id="importCode" placeholder="ここに引き継ぎコードを貼り付け"></textarea>
+      <div class="sbtn-row"><button class="sbtn" id="importBtn">コードを読み込む</button></div>
+      <div class="result" id="importResult"></div>
+    </div>
+    <div class="sec">
+      <h3>記録を消す</h3>
+      <p class="note">巻物・遊べるレベル・鬼ずかんをすべて最初に戻します。</p>
+      <button class="sbtn red" id="resetBtn">すべての記録を消す</button>
+    </div>
+  </div>
+</section>
+
+<div class="banner" id="banner">ボスが あらわれた!</div>
+<div class="toast" id="toast"></div>
 
 <div class="modal-bg" id="modal">
   <div class="modal">
@@ -273,109 +408,256 @@
 (() => {
   'use strict';
 
-  // ===== 絵(SVG) =====
-  // おばけは3しゅるい: さまよう霊・ゆうれい・ひとだま(グラデーションと ゆらぎで リアルに)
-  const GHOST_KINDS = ['wraith', 'yurei', 'hitodama'];
+  // ==ONI-ART-START==
+  // ===== 鬼の絵(SVG) =====
+  // skin=はだの色 horns=角の数 eyes=目の数 angry=こわさ(1〜3) fangs=きばの大きさ club=金棒 aura=ほのお
+  const ONI = {
+    koni_red:    { name: 'あかこおに',     skin: '#e8503a', horns: 1, angry: 1, cute: true },
+    koni_blue:   { name: 'あおこおに',     skin: '#3d7fe0', horns: 1, angry: 1, cute: true },
+    koni_yellow: { name: 'きいろこおに',   skin: '#f0c030', horns: 1, angry: 1, cute: true },
+    koni_green:  { name: 'みどりこおに',   skin: '#45b85a', horns: 1, angry: 1, cute: true },
+    koni_boss:   { name: 'こおにの おやぶん', skin: '#f08a2a', horns: 2, angry: 1, cute: true, club: true, band: true, boss: 2, size: 'm' },
+    akaoni:      { name: 'あかおに',       skin: '#d93a2b', horns: 2, angry: 2, club: true },
+    aooni:       { name: 'あおおに',       skin: '#2f63c9', horns: 2, angry: 2, club: true },
+    midorioni:   { name: 'みどりおに',     skin: '#2e9e55', horns: 2, angry: 2, club: true },
+    aka_boss:    { name: 'あかおにの かしら', skin: '#b71c1c', horns: 2, angry: 2, club: true, muscle: true, band: true, fangs: 2, boss: 2, size: 'l' },
+    kurooni:     { name: 'くろおに',       skin: '#40404e', horns: 2, angry: 2, club: true, muscle: true, eyeColor: '#ffd400' },
+    murasakioni: { name: 'むらさきおに',   skin: '#7b3fb5', horns: 2, angry: 2, club: true, muscle: true },
+    hitotsume:   { name: 'ひとつめおに',   skin: '#4f9a9a', horns: 1, eyes: 1, angry: 2, club: true, muscle: true },
+    ooni:        { name: 'おおおに',       skin: '#8a5a3c', horns: 2, angry: 3, club: true, muscle: true, fangs: 2, boss: 2, size: 'xl' },
+    kinoni:      { name: 'きんおに',       skin: '#d4a017', horns: 2, angry: 3, club: true, muscle: true, fangs: 2, eyeColor: '#ff3020', hair: '#5a2a00' },
+    mitsume:     { name: 'みつめおに',     skin: '#5b2a86', horns: 2, eyes: 3, angry: 3, club: true, muscle: true, fangs: 2 },
+    honoo:       { name: 'ほのおの おに',   skin: '#ff5a1f', horns: 2, angry: 3, club: true, muscle: true, fangs: 2, aura: true, hair: '#ffcf3a' },
+    gozu:        { name: 'ごず(うしの おに)', skin: '#6b3f24', head: 'ox', angry: 3, club: true, muscle: true, aura: true, boss: 2, size: 'l', eyeColor: '#ff3020' },
+    mezu:        { name: 'めず(うまの おに)', skin: '#7a7a86', head: 'horse', angry: 3, club: true, muscle: true, aura: true, boss: 2, size: 'l', eyeColor: '#ff3020' },
+    enma:        { name: 'えんま だいおう', skin: '#c62828', head: 'enma', angry: 3, aura: true, boss: 3, size: 'xl' },
+  };
+  const ONI_ORDER = Object.keys(ONI);
+
+  function shade(hex, amt) {
+    const v = parseInt(hex.slice(1), 16);
+    const t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+    const f = (c) => Math.round(c + (t - c) * p);
+    const r = f(v >> 16), g = f((v >> 8) & 255), b = f(v & 255);
+    return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+  }
+
   let gid = 0;
-  function hollowEyes(n, lx, rx, y, face, pupil) {
-    if (face === 'oops') {
-      return `<path d="M${lx-9} ${y-4} L${lx+9} ${y+4} M${lx+9} ${y-4} L${lx-9} ${y+4} M${rx-9} ${y-4} L${rx+9} ${y+4} M${rx+9} ${y-4} L${rx-9} ${y+4}"
-        stroke="#14081e" stroke-width="4" stroke-linecap="round"/>`;
-    }
-    const ry = face === 'laugh' ? 9 : 12;
-    return `
-      <ellipse cx="${lx}" cy="${y+2}" rx="14" ry="17" fill="#2a1840" opacity=".35" filter="url(#bl${n})"/>
-      <ellipse cx="${rx}" cy="${y+2}" rx="14" ry="17" fill="#2a1840" opacity=".35" filter="url(#bl${n})"/>
-      <ellipse cx="${lx}" cy="${y}" rx="9" ry="${ry}" fill="url(#eye${n})" transform="rotate(18 ${lx} ${y})"/>
-      <ellipse cx="${rx}" cy="${y}" rx="9" ry="${ry}" fill="url(#eye${n})" transform="rotate(-18 ${rx} ${y})"/>
-      <circle cx="${lx+1}" cy="${y+2}" r="5" fill="${pupil}" opacity=".55" filter="url(#bl${n})"/>
-      <circle cx="${rx-1}" cy="${y+2}" r="5" fill="${pupil}" opacity=".55" filter="url(#bl${n})"/>
-      <circle cx="${lx+1}" cy="${y+2}" r="2" fill="#fff6f0"/>
-      <circle cx="${rx-1}" cy="${y+2}" r="2" fill="#fff6f0"/>`;
-  }
-  function scaryMouth(n, cx, cy, face) {
-    if (face === 'laugh') {
-      return `<path d="M${cx-20} ${cy-6} Q${cx} ${cy+22} ${cx+20} ${cy-6} Q${cx} ${cy+4} ${cx-20} ${cy-6} Z" fill="url(#mo${n})"/>
-        <path d="M${cx-13} ${cy-1} l3 5 l3 -4 l3 6 l3 -6 l3 5 l3 -5 l3 4" stroke="#e8e2d0" stroke-width="1.6" fill="none" stroke-linejoin="round"/>`;
-    }
-    if (face === 'oops') return `<ellipse cx="${cx}" cy="${cy}" rx="5" ry="7" fill="url(#mo${n})"/>`;
-    return `<ellipse cx="${cx}" cy="${cy}" rx="7" ry="12" fill="url(#mo${n})"/>`;
-  }
-  function commonDefs(n) {
-    return `
-      <radialGradient id="eye${n}"><stop offset="0" stop-color="#000"/><stop offset=".75" stop-color="#14081e"/><stop offset="1" stop-color="#2a1d3c" stop-opacity="0"/></radialGradient>
-      <radialGradient id="mo${n}"><stop offset="0" stop-color="#000"/><stop offset=".8" stop-color="#1a0b24"/><stop offset="1" stop-color="#2a1d3c" stop-opacity=".3"/></radialGradient>
-      <filter id="bl${n}" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.5"/></filter>
-      <filter id="gl${n}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
-      <filter id="ws${n}" x="-30%" y="-30%" width="160%" height="160%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="${n % 50}">
-          <animate attributeName="baseFrequency" values="0.03;0.045;0.03" dur="3s" repeatCount="indefinite"/>
-        </feTurbulence>
-        <feDisplacementMap in="SourceGraphic" scale="10"/>
-      </filter>`;
-  }
-  function ghostSVG(kind, face) {
+  function oniSVG(id, face = 'normal') {
+    const o = ONI[id];
     const n = ++gid;
-    if (kind === 'yurei') {
-      // 白い着物・長い黒髪・三角の はちまき の ゆうれい
-      const eye = face === 'oops'
-        ? `<path d="M64 38 L76 42 M76 38 L64 42" stroke="#14081e" stroke-width="3" stroke-linecap="round"/>`
-        : `<ellipse cx="70" cy="40" rx="5.5" ry="${face === 'laugh' ? 3 : 4}" fill="#f4f1e8"/>
-           <circle cx="70" cy="40" r="5" fill="#ff2d2d" opacity=".5" filter="url(#bl${n})"/>
-           <circle cx="70.5" cy="40.5" r="2" fill="#b30000"/>`;
-      const mouth = face === 'laugh'
-        ? `<path d="M56 54 Q66 66 76 54 Q66 59 56 54 Z" fill="url(#mo${n})"/>`
-        : face === 'oops' ? `<ellipse cx="66" cy="56" rx="3.5" ry="4.5" fill="url(#mo${n})"/>`
-        : `<path d="M60 56 Q66 58 72 56" stroke="#3a2a3a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-      return `<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg"><defs>${commonDefs(n)}
-        <linearGradient id="ki${n}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#f4f6f8"/><stop offset=".55" stop-color="#dfe5ee" stop-opacity=".85"/><stop offset="1" stop-color="#c8d2e8" stop-opacity="0"/></linearGradient>
-        <linearGradient id="ha${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16141c"/><stop offset="1" stop-color="#050408" stop-opacity=".9"/></linearGradient>
-        <radialGradient id="fa${n}" cx="55%" cy="45%" r="60%"><stop offset="0" stop-color="#e9eef0"/><stop offset="1" stop-color="#a9b6c2"/></radialGradient>
-        </defs>
-        <ellipse cx="60" cy="70" rx="46" ry="62" fill="#b8c8ff" opacity=".28" filter="url(#gl${n})"/>
-        <g filter="url(#ws${n})">
-          <path d="M34 70 Q60 58 86 70 L100 136 Q60 128 20 136 Z" fill="url(#ki${n})"/>
-          <path d="M60 64 L48 108 M60 64 L74 104" stroke="#b8c0cc" stroke-width="1.5" fill="none" opacity=".8"/>
+    const sk = o.skin, dk = shade(sk, -0.5), lt = shade(sk, 0.35);
+    const hair = o.hair || '#1e140e';
+    const angry = o.angry || 1, fangs = o.fangs || 1;
+    const S = `url(#sk${n})`;
+    let svg = `<svg viewBox="0 0 160 180" xmlns="http://www.w3.org/2000/svg"><defs>
+      <radialGradient id="sk${n}" cx="40%" cy="32%" r="80%"><stop offset="0" stop-color="${lt}"/><stop offset=".55" stop-color="${sk}"/><stop offset="1" stop-color="${dk}"/></radialGradient>
+      <linearGradient id="hn${n}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#bfa978"/><stop offset=".6" stop-color="#f3ead0"/><stop offset="1" stop-color="#fffdf4"/></linearGradient>
+      <linearGradient id="cl${n}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22222b"/><stop offset=".45" stop-color="#6d6d7c"/><stop offset="1" stop-color="#18181f"/></linearGradient>
+      <linearGradient id="rb${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a51d1d"/><stop offset="1" stop-color="#3e0606"/></linearGradient>
+      <radialGradient id="fr${n}" cx="50%" cy="85%" r="85%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffb020"/><stop offset=".75" stop-color="#e83a10" stop-opacity=".85"/><stop offset="1" stop-color="#8a0a00" stop-opacity="0"/></radialGradient>
+      <filter id="bl${n}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+      <filter id="ws${n}" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="${n % 40}">
+          <animate attributeName="baseFrequency" values="0.035;0.05;0.035" dur="2s" repeatCount="indefinite"/>
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" scale="14"/>
+      </filter></defs>`;
+
+    // ほのおの オーラ
+    if (o.aura) {
+      svg += `<path d="M80 178 C20 178 4 130 16 96 C22 76 12 58 24 34 C30 56 40 58 42 42 C44 22 58 18 60 0 C66 22 76 26 80 8 C84 26 94 22 100 0 C102 18 116 22 118 42 C120 58 130 56 136 34 C148 58 138 76 144 96 C156 130 140 178 80 178Z"
+        fill="url(#fr${n})" filter="url(#ws${n})"/>`;
+    }
+
+    if (o.head === 'enma') {
+      // ----- 閻魔大王:着物・笏・ひげ・王の かんむり -----
+      svg += `
+        <path d="M26 110 Q80 88 134 110 L148 180 L12 180 Z" fill="url(#rb${n})" stroke="#2a0404" stroke-width="2.5"/>
+        <path d="M26 110 Q4 132 12 164 L40 160 Q34 134 46 114 Z" fill="url(#rb${n})" stroke="#2a0404" stroke-width="2"/>
+        <path d="M134 110 Q156 132 148 164 L120 160 Q126 134 114 114 Z" fill="url(#rb${n})" stroke="#2a0404" stroke-width="2"/>
+        <path d="M60 98 L80 134 L100 98" stroke="#101010" stroke-width="10" fill="none"/>
+        <path d="M60 98 L80 134 L100 98" stroke="#e0b020" stroke-width="2" fill="none"/>
+        <path d="M30 150 Q80 140 130 150" stroke="#e0b020" stroke-width="2" fill="none" opacity=".8"/>
+        <rect x="74" y="100" width="12" height="54" rx="3" fill="#d9c08a" stroke="#7a5a20" stroke-width="2"/>
+        <circle cx="73" cy="140" r="9" fill="${S}" stroke="${dk}" stroke-width="2"/>
+        <circle cx="87" cy="143" r="9" fill="${S}" stroke="${dk}" stroke-width="2"/>
+        <path d="M44 62 L28 52 L42 78Z" fill="${S}" stroke="${dk}" stroke-width="2"/>
+        <path d="M116 62 L132 52 L118 78Z" fill="${S}" stroke="${dk}" stroke-width="2"/>
+        <ellipse cx="80" cy="66" rx="38" ry="36" fill="${S}" stroke="${dk}" stroke-width="2.5"/>
+        <ellipse cx="80" cy="58" rx="28" ry="10" fill="${dk}" opacity=".3" filter="url(#bl${n})"/>`;
+      svg += oniEyes(n, [[65, 62], [95, 62]], face, '#ffcc00', 3, dk);
+      svg += oniBrows([[65, 62], [95, 62]], face, '#101010', 3, 9);
+      svg += `<path d="M73 74 Q80 82 87 74" stroke="${dk}" stroke-width="2.5" fill="none"/>
+        <ellipse cx="74" cy="78" rx="3" ry="2" fill="${dk}"/><ellipse cx="86" cy="78" rx="3" ry="2" fill="${dk}"/>
+        <path d="M44 72 Q40 104 56 120 Q66 134 80 130 Q94 134 104 120 Q120 104 116 72 Q110 88 98 90 Q80 98 62 90 Q50 88 44 72Z" fill="#141010"/>
+        <path d="M46 96 Q44 112 50 118 M114 96 Q116 112 110 118 M70 124 Q74 132 80 132 Q86 132 90 124" stroke="#2c2626" stroke-width="2" fill="none"/>`;
+      if (face === 'laugh') {
+        svg += `<path d="M64 92 Q80 88 96 92 Q92 114 80 114 Q68 114 64 92Z" fill="#5a0606" stroke="#000" stroke-width="1.5"/>
+          <path d="M67 93 l3 5 l3 -5 l3 5 l3 -5 l3 5 l3 -5 l3 5 l3 -5 l3 5" stroke="#f4eedc" stroke-width="2" fill="#f4eedc"/>
+          <ellipse cx="80" cy="108" rx="8" ry="4" fill="#d0404a"/>`;
+      } else if (face === 'oops') {
+        svg += `<ellipse cx="80" cy="100" rx="6" ry="8" fill="#5a0606"/>`;
+      } else {
+        svg += `<path d="M66 96 Q80 92 94 96 Q80 104 66 96Z" fill="#6a0a0a"/><path d="M68 96 H92" stroke="#f4eedc" stroke-width="2"/>`;
+      }
+      svg += `<path d="M58 88 Q70 80 80 86 Q90 80 102 88 Q92 94 80 90 Q68 94 58 88Z" fill="#141010"/>
+        <path d="M50 36 L54 8 L106 8 L110 36 Z" fill="#1a1a22" stroke="#000" stroke-width="2"/>
+        <rect x="36" y="2" width="88" height="8" rx="2" fill="#1a1a22" stroke="#e0b020" stroke-width="2"/>
+        <rect x="68" y="13" width="24" height="21" rx="2" fill="#e0b020" stroke="#7a5a00" stroke-width="2"/>
+        <text x="80" y="30" font-size="17" font-weight="900" fill="#8a1010" text-anchor="middle" font-family="serif">王</text>`;
+      if (face === 'oops') svg += sweat();
+      return svg + '</svg>';
+    }
+
+    // ----- からだ(足・パンツ・どう・うで) -----
+    svg += `
+      <rect x="56" y="154" width="18" height="20" rx="6" fill="${S}" stroke="${dk}" stroke-width="2"/>
+      <rect x="86" y="154" width="18" height="20" rx="6" fill="${S}" stroke="${dk}" stroke-width="2"/>
+      <ellipse cx="64" cy="175" rx="13" ry="5" fill="${dk}"/><ellipse cx="96" cy="175" rx="13" ry="5" fill="${dk}"/>
+      <path d="M44 104 Q80 90 116 104 Q122 128 112 150 L48 150 Q38 128 44 104Z" fill="${S}" stroke="${dk}" stroke-width="2.5"/>`;
+    if (o.muscle) {
+      svg += `<path d="M58 112 Q69 122 80 114 Q91 122 102 112" stroke="${dk}" stroke-width="2.2" fill="none" opacity=".7"/>
+        <path d="M80 120 V146 M70 128 Q80 131 90 128 M71 138 Q80 141 89 138" stroke="${dk}" stroke-width="2" fill="none" opacity=".55"/>`;
+    }
+    svg += `<path d="M46 140 H114 L117 163 L105 158 L97 167 L88 158 L80 167 L72 158 L63 167 L55 158 L43 163 Z" fill="#f5b82e" stroke="#7a4a00" stroke-width="2"/>
+      <path d="M54 143 q4 8 0 15 M67 143 q5 7 1 14 M93 143 q-5 7 -1 14 M106 143 q-4 8 0 15 M80 143 v8" stroke="#1a1208" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <path d="M46 108 Q28 122 30 142" stroke="${dk}" stroke-width="${o.muscle ? 22 : 18}" stroke-linecap="round" fill="none"/>
+      <path d="M46 108 Q28 122 30 142" stroke="${sk}" stroke-width="${o.muscle ? 17 : 13}" stroke-linecap="round" fill="none"/>
+      <circle cx="30" cy="146" r="${o.muscle ? 11 : 9}" fill="${S}" stroke="${dk}" stroke-width="2"/>`;
+    if (o.club) {
+      svg += `<g transform="rotate(14 133 126)">
+          <rect x="129" y="104" width="9" height="42" rx="3" fill="#3b2a1e"/>
+          <path d="M123 108 L121 40 Q133 26 145 40 L143 108 Z" fill="url(#cl${n})" stroke="#0d0d12" stroke-width="2"/>
+          ${[48, 62, 76, 90].map((y, i) => `<circle cx="${i % 2 ? 139 : 127}" cy="${y}" r="2.8" fill="#d0d0d8" stroke="#333" stroke-width="1"/><circle cx="${i % 2 ? 127 : 139}" cy="${y + 7}" r="2.8" fill="#d0d0d8" stroke="#333" stroke-width="1"/>`).join('')}
         </g>
-        <path d="M30 26 Q30 2 60 2 Q90 2 90 26 L94 98 Q86 92 82 100 L80 50 Q60 46 40 50 L38 100 Q34 92 26 98 Z" fill="url(#ha${n})"/>
-        <ellipse cx="62" cy="42" rx="17" ry="21" fill="url(#fa${n})"/>
-        <path d="M50 22 L60 12 L70 22 Z" fill="#f7f7f2" stroke="#c9ccd2" stroke-width="1"/>
-        ${eye}${mouth}
-        <path d="M42 16 Q38 40 46 70 Q52 40 64 24 Q58 50 52 74 Q62 46 70 22 Z" fill="url(#ha${n})"/>
-        <path d="M40 78 Q46 74 54 80 L52 92 Q50 98 46 96 Q48 90 44 88 Q42 94 38 92 Q40 86 38 82 Z" fill="#d6dde4" stroke="#7d8796" stroke-width="1.2"/>
-        <path d="M80 78 Q74 74 66 80 L68 92 Q70 98 74 96 Q72 90 76 88 Q78 94 82 92 Q80 86 82 82 Z" fill="#d6dde4" stroke="#7d8796" stroke-width="1.2"/>
-      </svg>`;
+        <path d="M114 108 Q128 112 132 124" stroke="${dk}" stroke-width="${o.muscle ? 22 : 18}" stroke-linecap="round" fill="none"/>
+        <path d="M114 108 Q128 112 132 124" stroke="${sk}" stroke-width="${o.muscle ? 17 : 13}" stroke-linecap="round" fill="none"/>
+        <circle cx="133" cy="127" r="${o.muscle ? 11 : 9}" fill="${S}" stroke="${dk}" stroke-width="2"/>`;
+    } else {
+      svg += `<path d="M114 108 Q132 122 130 142" stroke="${dk}" stroke-width="18" stroke-linecap="round" fill="none"/>
+        <path d="M114 108 Q132 122 130 142" stroke="${sk}" stroke-width="13" stroke-linecap="round" fill="none"/>
+        <circle cx="130" cy="146" r="9" fill="${S}" stroke="${dk}" stroke-width="2"/>`;
     }
-    if (kind === 'hitodama') {
-      // あおじろく もえる ひとだま
-      return `<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg"><defs>${commonDefs(n)}
-        <radialGradient id="fi${n}" cx="50%" cy="68%" r="60%">
-          <stop offset="0" stop-color="#f2fffb"/><stop offset=".35" stop-color="#8dffe0"/><stop offset=".75" stop-color="#1fb39a" stop-opacity=".85"/><stop offset="1" stop-color="#0b5b6e" stop-opacity="0"/></radialGradient>
-        </defs>
-        <ellipse cx="60" cy="88" rx="50" ry="48" fill="#3dffc8" opacity=".35" filter="url(#gl${n})"/>
-        <path d="M60 136 C26 136 18 104 30 82 C40 64 34 46 46 28 C46 46 56 50 58 34 C62 18 76 12 80 2 C80 22 92 34 90 56 C100 60 104 74 100 92 C98 120 84 136 60 136 Z"
-          fill="url(#fi${n})" filter="url(#ws${n})"/>
-        ${hollowEyes(n, 48, 74, 90, face, '#1affd0')}
-        ${scaryMouth(n, 61, 116, face)}
-      </svg>`;
+
+    // ----- あたま -----
+    let eyes = [[64, 62], [96, 62]];
+    if (o.head === 'ox') {
+      eyes = [[63, 56], [97, 56]];
+      svg += `<path d="M48 42 Q24 38 14 8 Q34 22 58 30Z" fill="url(#hn${n})" stroke="#6a5a3a" stroke-width="2"/>
+        <path d="M112 42 Q136 38 146 8 Q126 22 102 30Z" fill="url(#hn${n})" stroke="#6a5a3a" stroke-width="2"/>
+        <path d="M40 56 Q22 50 16 60 Q28 66 42 64Z" fill="${S}" stroke="${dk}" stroke-width="2"/>
+        <path d="M120 56 Q138 50 144 60 Q132 66 118 64Z" fill="${S}" stroke="${dk}" stroke-width="2"/>
+        <ellipse cx="80" cy="62" rx="42" ry="36" fill="${S}" stroke="${dk}" stroke-width="2.5"/>
+        <path d="M66 32 Q80 24 94 32 Q86 40 80 36 Q74 40 66 32Z" fill="${dk}" opacity=".6"/>
+        <ellipse cx="80" cy="86" rx="26" ry="17" fill="${shade(sk, 0.3)}" stroke="${dk}" stroke-width="2"/>
+        <ellipse cx="70" cy="84" rx="4.5" ry="3.5" fill="#1a0a04"/><ellipse cx="90" cy="84" rx="4.5" ry="3.5" fill="#1a0a04"/>`;
+    } else if (o.head === 'horse') {
+      eyes = [[61, 54], [99, 54]];
+      svg += `<path d="M60 26 L54 2 L72 20Z" fill="${S}" stroke="${dk}" stroke-width="2"/>
+        <path d="M100 26 L106 2 L88 20Z" fill="${S}" stroke="${dk}" stroke-width="2"/>
+        <ellipse cx="80" cy="58" rx="33" ry="40" fill="${S}" stroke="${dk}" stroke-width="2.5"/>
+        <path d="M62 20 Q80 6 98 20 Q112 34 116 64 Q106 46 98 34 Q90 24 80 28 Q70 24 62 34 Q54 46 44 64 Q48 34 62 20Z" fill="#1a1a1a"/>
+        <ellipse cx="80" cy="92" rx="25" ry="18" fill="${shade(sk, 0.25)}" stroke="${dk}" stroke-width="2"/>
+        <ellipse cx="71" cy="92" rx="3.5" ry="5.5" fill="#101010"/><ellipse cx="89" cy="92" rx="3.5" ry="5.5" fill="#101010"/>`;
+    } else {
+      if (o.eyes === 1) eyes = [[80, 62]];
+      if (o.eyes === 3) eyes = [[64, 64], [96, 64], [80, 44]];
+      svg += `<path d="M38 66 Q30 40 46 30 Q44 16 60 18 Q66 6 80 12 Q94 6 100 18 Q116 16 114 30 Q130 40 122 66 Z" fill="${hair}"/>
+        <path d="M42 62 L26 50 L40 78Z" fill="${S}" stroke="${dk}" stroke-width="2"/>
+        <path d="M118 62 L134 50 L120 78Z" fill="${S}" stroke="${dk}" stroke-width="2"/>
+        <ellipse cx="80" cy="64" rx="40" ry="38" fill="${S}" stroke="${dk}" stroke-width="2.5"/>
+        <path d="M48 40 Q56 28 64 37 Q72 26 80 35 Q88 26 96 37 Q104 28 112 40 Q100 34 80 39 Q60 34 48 40Z" fill="${hair}"/>`;
+      if (o.horns === 1) {
+        svg += `<path d="M72 30 Q77 14 80 2 Q83 14 88 30 Z" fill="url(#hn${n})" stroke="#6a5a3a" stroke-width="2"/>
+          <path d="M75 22 H85 M77 14 H83" stroke="#8a7650" stroke-width="1.5"/>`;
+      } else {
+        svg += `<path d="M56 34 Q48 18 44 0 Q60 10 68 30 Z" fill="url(#hn${n})" stroke="#6a5a3a" stroke-width="2"/>
+          <path d="M104 34 Q112 18 116 0 Q100 10 92 30 Z" fill="url(#hn${n})" stroke="#6a5a3a" stroke-width="2"/>
+          <path d="M53 24 L62 20 M50 14 L57 11 M107 24 L98 20 M110 14 L103 11" stroke="#8a7650" stroke-width="1.5"/>`;
+      }
+      if (o.band) {
+        svg += `<path d="M41 48 Q80 38 119 48 L119 56 Q80 46 41 56Z" fill="#fafafa" stroke="#c62828" stroke-width="3"/>
+          <path d="M119 50 L134 42 L130 54 Z M119 52 L132 60 L124 62Z" fill="#fafafa" stroke="#c62828" stroke-width="2"/>`;
+      }
     }
-    // さまよう霊(しっぽの ながい すけた おばけ)
-    return `<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg"><defs>${commonDefs(n)}
-      <radialGradient id="bo${n}" cx="50%" cy="28%" r="75%">
-        <stop offset="0" stop-color="#ffffff" stop-opacity=".97"/><stop offset=".55" stop-color="#d4dcff" stop-opacity=".8"/><stop offset="1" stop-color="#8a98d0" stop-opacity="0"/></radialGradient>
-      </defs>
-      <path d="M60 8 C88 8 100 32 100 58 C100 80 96 96 104 112 C92 106 88 118 78 112 C72 126 62 116 56 136 C52 116 42 122 36 110 C28 116 20 108 14 114 C24 96 20 80 20 58 C20 32 32 8 60 8 Z"
-        fill="#aebcff" opacity=".45" filter="url(#gl${n})"/>
-      <g filter="url(#ws${n})">
-        <path d="M60 8 C88 8 100 32 100 58 C100 80 96 96 104 112 C92 106 88 118 78 112 C72 126 62 116 56 136 C52 116 42 122 36 110 C28 116 20 108 14 114 C24 96 20 80 20 58 C20 32 32 8 60 8 Z" fill="url(#bo${n})"/>
-        <path d="M24 60 C12 64 6 76 2 92 C10 84 18 80 26 80 Z" fill="url(#bo${n})"/>
-        <path d="M96 60 C108 64 114 76 118 92 C110 84 102 80 94 80 Z" fill="url(#bo${n})"/>
-      </g>
-      ${hollowEyes(n, 46, 74, 50, face, '#ff3030')}
-      ${scaryMouth(n, 60, 80, face)}
-    </svg>`;
+
+    // ----- かお -----
+    if (angry >= 2 && face !== 'oops') {
+      svg += `<ellipse cx="80" cy="${eyes[0][1]}" rx="32" ry="12" fill="${dk}" opacity=".35" filter="url(#bl${n})"/>`;
+    }
+    svg += oniEyes(n, eyes, face, o.eyeColor || (o.cute ? '#3a2010' : '#f4c20d'), angry, dk);
+    svg += oniBrows(eyes.slice(0, 2), face, o.head ? '#1a1a1a' : hair, angry, 4 + angry);
+
+    if (!o.head) {
+      svg += `<path d="M74 72 Q80 79 86 72" stroke="${dk}" stroke-width="2" fill="none"/>
+        <ellipse cx="75" cy="76" rx="2.6" ry="1.7" fill="${dk}"/><ellipse cx="85" cy="76" rx="2.6" ry="1.7" fill="${dk}"/>`;
+    }
+    const my = o.head === 'ox' ? 100 : o.head === 'horse' ? 106 : 88;
+    if (face === 'laugh') {
+      svg += `<path d="M58 ${my - 6} Q80 ${my - 10} 102 ${my - 6} Q98 ${my + 18} 80 ${my + 20} Q62 ${my + 18} 58 ${my - 6}Z" fill="#5a0a0a" stroke="${dk}" stroke-width="2"/>
+        <path d="M62 ${my - 5} l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6" stroke="#f4eedc" stroke-width="2" fill="#f4eedc" stroke-linejoin="round"/>
+        <ellipse cx="80" cy="${my + 12}" rx="10" ry="5" fill="#e0505a"/>
+        <path d="M62 ${my + 10} L66 ${my - 2 - 3 * fangs} L71 ${my + 12}Z M89 ${my + 12} L94 ${my - 2 - 3 * fangs} L98 ${my + 10}Z" fill="#fffbea" stroke="#a09070" stroke-width="1.2"/>`;
+    } else if (face === 'oops') {
+      svg += `<path d="M64 ${my + 2} q4 -4 8 0 q4 4 8 0 q4 -4 8 0 q4 4 8 0" stroke="${dk}" stroke-width="3" fill="none" stroke-linecap="round"/>` + sweat();
+    } else if (angry === 1) {
+      svg += `<path d="M66 ${my - 2} Q80 ${my + 4} 94 ${my - 2}" stroke="${dk}" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M69 ${my} l2.5 -6 l2.5 6Z M86 ${my} l2.5 -6 l2.5 6Z" fill="#fffbea" stroke="#a09070" stroke-width="1"/>`;
+    } else {
+      svg += `<path d="M60 ${my - 2} Q80 ${my - 8} 100 ${my - 2} Q80 ${my + 6} 60 ${my - 2}Z" fill="#3a0a0a" stroke="${dk}" stroke-width="2"/>
+        <path d="M64 ${my} L67 ${my - 4 - 5 * fangs} L71 ${my + 1}Z M89 ${my + 1} L93 ${my - 4 - 5 * fangs} L96 ${my}Z" fill="#fffbea" stroke="#a09070" stroke-width="1.2"/>`;
+    }
+    if (o.head === 'ox' && face !== 'oops') {
+      svg += `<circle cx="80" cy="94" r="7" fill="none" stroke="#e0b020" stroke-width="3"/>`;
+    }
+    return svg + '</svg>';
   }
+
+  function oniEyes(n, pos, face, iris, angry, dk) {
+    return pos.map(([x, y], i) => {
+      const third = i === 2;
+      const big = pos.length === 1;
+      if (face === 'oops') {
+        const r = big ? 12 : third ? 6 : 9;
+        return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff8dc" stroke="${dk}" stroke-width="1.5"/>
+          <path d="M${x} ${y} m-1 0 a1 1 0 1 1 2 0 a3 3 0 1 1 -6 0 a5 5 0 1 1 10 0 a7 7 0 1 1 -14 0" stroke="#2a1a1a" stroke-width="1.8" fill="none" transform="scale(${r / 9})" transform-origin="${x} ${y}"/>`;
+      }
+      let rx = big ? 14 : 9, ry = big ? 12 : (angry === 1 ? 9 : 7);
+      if (third) { rx = 5; ry = 9; }
+      if (face === 'laugh' && !third) ry = Math.max(4, ry - 3);
+      const ir = Math.min(rx, ry) * 0.72;
+      const pupil = angry >= 2
+        ? `<ellipse cx="${x}" cy="${y}" rx="${ir * 0.25}" ry="${ir * 0.9}" fill="#000"/>`
+        : `<circle cx="${x}" cy="${y}" r="${ir * 0.5}" fill="#000"/>`;
+      const glow = angry >= 3 ? `<circle cx="${x}" cy="${y}" r="${ir + 3}" fill="${iris}" opacity=".45" filter="url(#bl${n})"/>` : '';
+      return `${glow}<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff8dc" stroke="${dk}" stroke-width="1.5"/>
+        <circle cx="${x}" cy="${y}" r="${ir}" fill="${iris}"/>${pupil}
+        <circle cx="${x - ir * 0.35}" cy="${y - ir * 0.4}" r="${Math.max(1.2, ir * 0.22)}" fill="#fff"/>`;
+    }).join('');
+  }
+
+  function oniBrows(pos, face, color, angry, w) {
+    if (face === 'oops') {
+      return pos.map(([x, y]) => `<path d="M${x - 9} ${y - 14} Q${x} ${y - 19} ${x + 9} ${y - 14}" stroke="${color}" stroke-width="${w - 1}" stroke-linecap="round" fill="none"/>`).join('');
+    }
+    if (pos.length === 1) {
+      const [x, y] = pos[0];
+      return `<path d="M${x - 20} ${y - 22} L${x} ${y - 13} L${x + 20} ${y - 22}" stroke="${color}" stroke-width="${w + 1}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+    }
+    const tilt = angry === 1 ? 3 : angry === 2 ? 7 : 10;
+    return pos.map(([x, y], i) => {
+      const s = i === 0 ? 1 : -1;
+      return `<path d="M${x - 11 * s} ${y - 12 - tilt / 2} Q${x} ${y - 14} ${x + 10 * s} ${y - 12 + tilt / 2}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+    }).join('');
+  }
+
+  function sweat() {
+    return `<path d="M124 34 q-7 11 0 15 q7 -4 0 -15Z" fill="#9ad8ff" stroke="#3a7ab0" stroke-width="1.5"/>`;
+  }
+  // ==ONI-ART-END==
+
+
   const NINJA_SVG = `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
     <rect x="22" y="70" width="56" height="44" rx="14" fill="#2b2f5c" stroke="#120e2c" stroke-width="3"/>
     <rect x="22" y="84" width="56" height="8" fill="#ff6b4a"/>
@@ -389,8 +671,7 @@
   </svg>`;
   const SHURIKEN_SVG = `<svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
     <path d="M25 2 L30 20 L48 25 L30 30 L25 48 L20 30 L2 25 L20 20 Z" fill="#cfd6e6" stroke="#4a5070" stroke-width="2"/>
-    <circle cx="25" cy="25" r="5" fill="#4a5070"/>
-  </svg>`;
+    <circle cx="25" cy="25" r="5" fill="#4a5070"/></svg>`;
   function scrollSVG(filled) {
     if (!filled) {
       return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
@@ -405,42 +686,71 @@
   const PIP_TODO = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="rgba(255,255,255,0.18)"/></svg>`;
   const PIP_DONE = `<svg viewBox="0 0 24 24"><path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" fill="#ffcc33"/></svg>`;
 
-  // ===== レベル(忍者の級) =====
+  // ===== レベル(忍者の級)と でてくる鬼 =====
   const ri = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = (arr) => arr[ri(0, arr.length - 1)];
   const LEVELS = [
-    { name: 'みならい', desc: 'こたえが 5まで', color: '#d4ffe4',
+    { name: 'みならい', desc: 'こたえが 5まで ・ よるの やま', color: '#d4ffe4',
+      enemies: ['koni_red', 'koni_blue', 'koni_yellow', 'koni_green'], boss: ['koni_boss'],
       gen: () => { const s = ri(2, 5); const a = ri(1, s - 1); return [a, s - a]; } },
-    { name: 'げにん', desc: 'こたえが 10まで', color: '#bfe8ff',
+    { name: 'げにん', desc: 'こたえが 10まで ・ おにの むら', color: '#bfe8ff',
+      enemies: ['akaoni', 'aooni', 'midorioni'], boss: ['aka_boss'],
       gen: () => { const s = ri(4, 10); const a = ri(1, s - 1); return [a, s - a]; } },
-    { name: 'ちゅうにん', desc: '10と いくつ', color: '#ffd6e8',
+    { name: 'ちゅうにん', desc: '10と いくつ ・ おにがしま', color: '#ffd6e8',
+      enemies: ['kurooni', 'murasakioni', 'hitotsume'], boss: ['ooni'],
       gen: () => {
         const r = Math.random();
         if (r < 0.3) { const a = ri(1, 9); return [a, 10 - a]; }           // あわせて 10
         const n = ri(1, 9); return r < 0.65 ? [10, n] : [n, 10];           // 10+3 など
       } },
-    { name: 'じょうにん', desc: 'くりあがり(20まで)', color: '#ffe9a8',
+    { name: 'じょうにん', desc: 'くりあがり ・ じごくの もん', color: '#ffe9a8',
+      enemies: ['kinoni', 'mitsume', 'honoo'], boss: ['gozu', 'mezu'],
       gen: () => { let a, b; do { a = ri(2, 9); b = ri(2, 9); } while (a + b <= 10); return [a, b]; } },
-    { name: 'とうりょう', desc: 'ぜんぶ まぜて 20まで', color: '#ffb199',
-      gen: () => { const lv = LEVELS[ri(0, 3)]; return lv.gen(); } },
+    { name: 'とうりょう', desc: 'ぜんぶ まぜて 20まで ・ じごく', color: '#ffb199',
+      enemies: ['akaoni', 'aooni', 'midorioni', 'kurooni', 'murasakioni', 'hitotsume', 'kinoni', 'mitsume', 'honoo'], boss: ['enma'],
+      gen: () => LEVELS[ri(0, 3)].gen() },
   ];
-  const STAGES_PER_LEVEL = 3;     // 1レベルの巻物の数
-  const QUESTIONS_PER_STAGE = 10; // 1ステージの問題数
+  const STAGES_PER_LEVEL = 3;  // 1レベルの巻物の数
+  const NORMAL_ONI = 9;        // ボスの前に出てくる鬼の数(10ぴき目がボス)
 
   // ===== 保存(ブラウザのlocalStorage) =====
   const SAVE_KEY = 'ninja-tashizan-v1';
+  function freshSave() {
+    return { v: 2, scrolls: LEVELS.map(() => 0), totalClears: 0, sound: true, unlockedTo: 1, zukan: {} };
+  }
+  function normalize(d) {
+    const s = freshSave();
+    if (d && typeof d === 'object') {
+      if (Array.isArray(d.scrolls)) s.scrolls = LEVELS.map((_, i) => Math.max(0, Math.min(STAGES_PER_LEVEL, d.scrolls[i] | 0)));
+      if (typeof d.totalClears === 'number') s.totalClears = Math.max(0, d.totalClears | 0);
+      if (typeof d.sound === 'boolean') s.sound = d.sound;
+      if (typeof d.unlockedTo === 'number') s.unlockedTo = Math.max(1, Math.min(LEVELS.length, d.unlockedTo | 0));
+      if (d.zukan && typeof d.zukan === 'object') {
+        for (const id of ONI_ORDER) if (d.zukan[id] > 0) s.zukan[id] = d.zukan[id] | 0;
+      }
+    }
+    return s;
+  }
   function loadSave() {
-    try {
-      const d = JSON.parse(localStorage.getItem(SAVE_KEY));
-      if (d && Array.isArray(d.scrolls)) return d;
-    } catch (e) {}
-    return { scrolls: LEVELS.map(() => 0), totalClears: 0 };
+    try { return normalize(JSON.parse(localStorage.getItem(SAVE_KEY))); } catch (e) { return freshSave(); }
   }
   function writeSave() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
   }
   let save = loadSave();
-  while (save.scrolls.length < LEVELS.length) save.scrolls.push(0);
-  if (typeof save.sound !== 'boolean') save.sound = true;
+  const isUnlocked = (i) => i < save.unlockedTo || save.scrolls[i - 1] >= STAGES_PER_LEVEL;
+
+  // 引き継ぎコード: NT2- + 記録をJSONにしてBase64(英数字の文字列)にしたもの
+  function exportCode() {
+    const d = { s: save.scrolls, u: save.unlockedTo, z: save.zukan, c: save.totalClears, m: save.sound ? 1 : 0 };
+    return 'NT2-' + btoa(JSON.stringify(d));
+  }
+  function importCode(text) {
+    const t = (text || '').replace(/\s+/g, '');
+    if (!t.startsWith('NT2-')) throw new Error('prefix');
+    const d = JSON.parse(atob(t.slice(4)));
+    return normalize({ scrolls: d.s, unlockedTo: d.u, zukan: d.z, totalClears: d.c, sound: d.m !== 0 });
+  }
 
   // ===== 効果音(Web Audioで その場で 音を つくる) =====
   let actx = null;
@@ -452,7 +762,6 @@
     } catch (e) { return null; }
     return actx;
   }
-  // ひとつの音: 高さ(Hz)・長さ(秒)・音色・大きさ・はじまる時間・おわりの高さ
   function tone(freq, dur, type = 'sine', vol = 0.25, delay = 0, slideTo = null) {
     const ctx = audio(); if (!ctx) return;
     const t = ctx.currentTime + delay;
@@ -466,7 +775,6 @@
     o.connect(g).connect(ctx.destination);
     o.start(t); o.stop(t + dur + 0.05);
   }
-  // シュッ という音(ノイズ)
   function whoosh(delay = 0, dur = 0.3) {
     const ctx = audio(); if (!ctx) return;
     const t = ctx.currentTime + delay;
@@ -491,35 +799,43 @@
     clear:   () => [523, 659, 784, 1046].forEach((f, i) => tone(f, i === 3 ? 0.6 : 0.16, 'triangle', 0.25, i * 0.14)),
     scroll:  () => [1568, 2093].forEach((f, i) => tone(f, 0.25, 'sine', 0.18, 0.75 + i * 0.1)),
     button:  () => tone(880, 0.08, 'triangle', 0.15),
+    boss:    () => { [0, 0.25, 0.5].forEach(d => tone(90, 0.22, 'square', 0.18, d, 60)); tone(110, 0.7, 'sawtooth', 0.12, 0.8, 70); },
+    bossHit: () => { tone(160, 0.3, 'square', 0.15, 0, 60); tone(880, 0.1, 'sine', 0.15, 0.02); },
+    bossDown:() => { tone(300, 0.5, 'sawtooth', 0.12, 0, 60); [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.2, 'triangle', 0.22, 0.45 + i * 0.1)); },
   };
-
-  const isUnlocked = (i) => i === 0 || save.scrolls[i - 1] >= STAGES_PER_LEVEL;
 
   // ===== 画面切り替え =====
   const $ = (id) => document.getElementById(id);
   function show(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   }
+  function setBg(n) { document.body.className = 'bg' + n; }
+  function toast(text) {
+    const t = $('toast'); t.textContent = text; t.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800);
+  }
 
-  // ===== 背景の星 =====
   (function makeStars() {
     const sky = $('sky');
     for (let i = 0; i < 40; i++) {
       const s = document.createElement('div');
       s.className = 'star';
       s.style.left = Math.random() * 100 + '%';
-      s.style.top = Math.random() * 60 + '%';
+      s.style.top = Math.random() * 45 + '%';
       s.style.animationDelay = (Math.random() * 3) + 's';
       sky.appendChild(s);
     }
   })();
 
   // ===== タイトル画面 =====
-  $('heroArt').innerHTML = `<div class="ninja">${NINJA_SVG}</div><div class="ghost">${ghostSVG('wraith', 'smile')}</div>`;
+  $('heroArt').innerHTML = `<div class="ninja">${NINJA_SVG}</div><div class="oni">${oniSVG('akaoni', 'normal')}</div>`;
 
   function renderHome() {
+    setBg(0);
     const total = save.scrolls.reduce((a, b) => a + b, 0);
-    $('scrollTotal').innerHTML = `${scrollSVG(true)} まきもの ${total} / ${LEVELS.length * STAGES_PER_LEVEL}`;
+    $('scrollTotal').innerHTML = `${scrollSVG(true)} ${total} / ${LEVELS.length * STAGES_PER_LEVEL}`;
+    const seen = ONI_ORDER.filter(id => save.zukan[id]).length;
+    $('zukanBtn').textContent = `👹 おにずかん ${seen} / ${ONI_ORDER.length}`;
     const list = $('levelList');
     list.innerHTML = '';
     LEVELS.forEach((lv, i) => {
@@ -558,23 +874,16 @@
     $('modal').classList.remove('show');
     if (modalAction) modalAction();
   });
-  $('resetBtn').addEventListener('click', () => {
-    openModal('まきものの きろくを ぜんぶ けしますか?(おうちのひと よう)', () => {
-      save = { scrolls: LEVELS.map(() => 0), totalClears: 0, sound: save.sound };
-      writeSave(); renderHome();
-    });
-  });
 
   // ===== 問題を作る =====
-  function makeQuestions(levelIdx) {
+  function makeQuestions(levelIdx, count) {
     const qs = [];
     const seen = new Set();
     let guard = 0;
-    while (qs.length < QUESTIONS_PER_STAGE && guard++ < 500) {
+    while (qs.length < count && guard++ < 500) {
       const [a, b] = LEVELS[levelIdx].gen();
       const key = a + '+' + b;
-      // 同じ問題はなるべく出さない(問題の種類が少ないレベルは重複を許す)
-      if (seen.has(key) && guard < 200) continue;
+      if (seen.has(key) && guard < 200) continue;  // 同じ問題は なるべく出さない
       if (qs.length && qs[qs.length - 1].key === key) continue;
       seen.add(key);
       qs.push({ a, b, key });
@@ -583,40 +892,60 @@
   }
 
   // ===== ゲーム本体 =====
-  const st = { level: 0, qs: [], idx: 0, input: '', miss: 0, totalMiss: 0, busy: false, color: '' };
+  // plan = でてくる鬼の じゅんばん(9ひき + ボス)
+  const st = { level: 0, plan: [], ei: 0, qs: [], qi: 0, hp: 0, input: '', miss: 0, busy: false };
 
   function startStage(levelIdx) {
+    const lv = LEVELS[levelIdx];
     st.level = levelIdx;
-    st.qs = makeQuestions(levelIdx);
-    st.idx = 0; st.totalMiss = 0;
-    $('lvLabel').textContent = `レベル${levelIdx + 1} ${LEVELS[levelIdx].name}`;
+    st.plan = [];
+    for (let i = 0; i < NORMAL_ONI; i++) {
+      let id; do { id = pick(lv.enemies); } while (i && id === st.plan[i - 1] && lv.enemies.length > 1);
+      st.plan.push(id);
+    }
+    const bossId = pick(lv.boss);
+    st.plan.push(bossId);
+    st.qs = makeQuestions(levelIdx, NORMAL_ONI + ONI[bossId].boss);
+    st.ei = 0; st.qi = 0;
+    $('lvLabel').textContent = `レベル${levelIdx + 1} ${lv.name}`;
+    setBg(levelIdx + 1);
     show('play');
-    nextQuestion();
+    nextQuestion(true);
   }
+
+  const curId = () => st.plan[st.ei];
+  const isBoss = () => st.ei === st.plan.length - 1;
 
   function renderProgress() {
     let h = '';
-    for (let i = 0; i < QUESTIONS_PER_STAGE; i++) h += `<div class="pip">${i < st.idx ? PIP_DONE : PIP_TODO}</div>`;
+    for (let i = 0; i < NORMAL_ONI; i++) h += `<div class="pip">${i < st.ei ? PIP_DONE : PIP_TODO}</div>`;
+    h += `<div class="boss-pip${st.ei > NORMAL_ONI ? ' done' : ''}">👹</div>`;
     $('progress').innerHTML = h;
   }
-
-  function setGhost(face, anim) {
-    $('ghostWrap').innerHTML = `<div class="ghost ${anim || ''}">${ghostSVG(st.color, face)}</div>`;
+  function renderHP() {
+    const el = $('hp');
+    if (!isBoss()) { el.classList.remove('show'); return; }
+    const max = ONI[curId()].boss;
+    let h = 'ボス';
+    for (let i = 0; i < max; i++) h += `<div class="seg${i < st.hp ? '' : ' empty'}"></div>`;
+    el.innerHTML = h;
+    el.classList.add('show');
   }
-
-  function say(text) {
+  function setOni(face, anim) {
+    const o = ONI[curId()];
+    $('oniWrap').innerHTML = `<div class="oni ${o.size || 's'} ${anim || ''}">${oniSVG(curId(), face)}</div>`;
+  }
+  function say(text, ms = 1300) {
     const b = $('bubble');
     b.textContent = text;
     b.classList.add('show');
     clearTimeout(say.t);
-    say.t = setTimeout(() => b.classList.remove('show'), 1300);
+    say.t = setTimeout(() => b.classList.remove('show'), ms);
   }
 
-  function nextQuestion() {
+  function nextQuestion(newOni) {
     st.input = ''; st.miss = 0; st.busy = false;
-    let k; do { k = GHOST_KINDS[ri(0, GHOST_KINDS.length - 1)]; } while (k === st.color && Math.random() < 0.7);
-    st.color = k;
-    const q = st.qs[st.idx];
+    const q = st.qs[st.qi];
     $('qa').textContent = q.a;
     $('qb').textContent = q.b;
     $('message').textContent = '';
@@ -624,8 +953,24 @@
     $('answerBox').className = 'answer-box';
     renderInput();
     renderProgress();
-    setGhost('smile', 'enter');
     renderHintButton();
+    if (newOni) {
+      if (isBoss()) {
+        st.hp = ONI[curId()].boss;
+        st.busy = true;
+        setOni('normal', 'boss-enter');
+        const bn = $('banner');
+        bn.textContent = curId() === 'enma' ? 'えんまだいおうが あらわれた!' : 'ボスが あらわれた!';
+        bn.classList.remove('show'); void bn.offsetWidth; bn.classList.add('show');
+        sfx.boss();
+        setTimeout(() => { say(curId() === 'enma' ? 'わしに かてるかな?' : 'かかってこい!', 1600); st.busy = false; }, 900);
+      } else {
+        setOni('normal', 'enter');
+      }
+    } else {
+      setOni('normal', '');
+    }
+    renderHP();
   }
 
   function renderInput() {
@@ -634,19 +979,17 @@
     box.classList.toggle('filled', st.input !== '');
     $('goKey').disabled = st.input === '';
   }
-
   function renderHintButton() {
     $('hintArea').innerHTML = '<button class="hint-btn" id="hintBtn">ヒントを みる</button>';
     $('hintBtn').addEventListener('click', showHint);
   }
-
   function dotsGroup(n, cls) {
     let h = '';
     for (let i = 0; i < n; i++) h += `<div class="dot ${cls}"></div>`;
     return `<div class="dot-group" style="grid-template-columns:repeat(${Math.min(n, 5)},16px)">${h}</div>`;
   }
   function showHint() {
-    const q = st.qs[st.idx];
+    const q = st.qs[st.qi];
     $('hintArea').innerHTML = `<div class="dots">${dotsGroup(q.a, 'a')}<span class="plus">+</span>${dotsGroup(q.b, 'b')}</div>`;
   }
 
@@ -659,33 +1002,52 @@
     renderInput();
   }
 
+  const LAUGH_LINES = ['ガハハ!', 'よわいのう〜', 'まだまだじゃ!', 'ハズレ〜'];
+  const ENMA_LINES = ['ふははは!', 'あまいわ!', 'じごくへ おちろ〜'];
+
   function check() {
     if (st.input === '') return;
-    const q = st.qs[st.idx];
-    const ans = parseInt(st.input, 10);
+    const q = st.qs[st.qi];
     const box = $('answerBox');
-    if (ans === q.a + q.b) {
+    if (parseInt(st.input, 10) === q.a + q.b) {
       st.busy = true;
       box.classList.add('right');
-      $('message').textContent = ['せいかい!', 'すごい!', 'やったね!', 'おみごと!'][ri(0, 3)];
+      $('message').textContent = pick(['せいかい!', 'すごい!', 'やったね!', 'おみごと!']);
       $('message').className = 'message good';
       const sh = $('shuriken');
       sh.classList.remove('fly'); void sh.offsetWidth; sh.classList.add('fly');
       sfx.throw(); sfx.correct();
-      setTimeout(() => { sfx.hit(); setGhost('oops', 'hit'); say('やられた〜'); }, 330);
+      const boss = isBoss();
+      const finalHit = !boss || st.hp <= 1;
+      setTimeout(() => {
+        if (boss) { st.hp--; renderHP(); }
+        if (!finalHit) {
+          sfx.bossHit();
+          setOni('oops', 'hurt');
+          say(pick(['いたた!', 'ぐぬぬ…', 'やるな!']));
+        } else {
+          boss ? sfx.bossDown() : sfx.hit();
+          setOni('oops', 'hit');
+          say(boss ? (curId() === 'enma' ? 'まいった… おぬしの かちじゃ' : 'まいった〜!') : 'まいった〜', boss ? 1700 : 1300);
+          save.zukan[curId()] = (save.zukan[curId()] || 0) + 1;
+          writeSave();
+        }
+      }, 330);
       setTimeout(() => {
         sh.classList.remove('fly');
-        st.idx++;
-        if (st.idx >= QUESTIONS_PER_STAGE) stageClear();
-        else nextQuestion();
-      }, 1300);
+        st.qi++;
+        if (!finalHit) { nextQuestion(false); return; }
+        st.ei++;
+        if (st.ei >= st.plan.length) stageClear();
+        else nextQuestion(true);
+      }, finalHit && boss ? 1800 : 1300);
     } else {
-      st.miss++; st.totalMiss++;
+      st.miss++;
       box.classList.remove('wrong'); void box.offsetWidth; box.classList.add('wrong');
       try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
       sfx.wrong();
-      setGhost('laugh', 'laugh');
-      say(['ハズレ〜', 'うらめしや〜', 'ヒッヒッヒ…'][ri(0, 2)]);
+      setOni('laugh', 'laugh');
+      say(pick(curId() === 'enma' ? ENMA_LINES : LAUGH_LINES));
       $('message').textContent = 'おしい! もういちど';
       $('message').className = 'message bad';
       st.input = '';
@@ -695,7 +1057,6 @@
     }
   }
 
-  // キーパッドを作る
   (function buildKeypad() {
     const keys = ['1','2','3','4','5','6','7','8','9','del','0','go'];
     const pad = $('keypad');
@@ -715,7 +1076,7 @@
     const before = save.scrolls[st.level];
     const wasLocked = st.level + 1 < LEVELS.length && !isUnlocked(st.level + 1);
     if (before < STAGES_PER_LEVEL) save.scrolls[st.level] = before + 1;
-    save.totalClears = (save.totalClears || 0) + 1;
+    save.totalClears++;
     writeSave();
     const got = before < STAGES_PER_LEVEL;
     $('clearScroll').innerHTML = `<div class="big-scroll">${scrollSVG(true)}</div>`;
@@ -728,7 +1089,6 @@
     sfx.clear(); if (got) sfx.scroll();
     confetti();
   }
-
   function confetti() {
     const colors = ['#ffcc33', '#ff6b4a', '#4ad0a8', '#bfe8ff', '#ffd6e8'];
     for (let i = 0; i < 40; i++) {
@@ -742,12 +1102,98 @@
       setTimeout(() => c.remove(), 4200);
     }
   }
-
   $('againBtn').addEventListener('click', () => startStage(st.level));
   $('homeBtn').addEventListener('click', () => { renderHome(); show('home'); });
   $('backBtn').addEventListener('click', () => {
     openModal('とちゅうで やめて レベルえらびに もどる?', () => { renderHome(); show('home'); });
   });
+
+  // ===== 鬼ずかん =====
+  function renderZukan() {
+    const seen = ONI_ORDER.filter(id => save.zukan[id]).length;
+    $('zukanTitle').textContent = `おにずかん ${seen} / ${ONI_ORDER.length}`;
+    $('zukanGrid').innerHTML = ONI_ORDER.map(id => {
+      const o = ONI[id], c = save.zukan[id] || 0;
+      return `<div class="zcard${c ? '' : ' unseen'}${o.boss ? ' boss' : ''}">
+        <div class="pic">${oniSVG(id, 'normal')}</div>
+        <div class="nm">${c ? o.name : '???'}${o.boss ? '<br>(ボス)' : ''}</div>
+        <div class="ct">${c ? `たおした かず ${c}` : 'まだ あっていない'}</div></div>`;
+    }).join('');
+  }
+  $('zukanBtn').addEventListener('click', () => { sfx.button(); renderZukan(); show('zukan'); });
+  $('zukanBack').addEventListener('click', () => { renderHome(); show('home'); });
+
+  // ===== おうちのひと せってい(ながおしで ひらく) =====
+  (function setupHold() {
+    const btn = $('parentBtn');
+    let timer = null, opened = false;
+    const start = (e) => {
+      e.preventDefault();
+      opened = false;
+      btn.classList.add('holding');
+      timer = setTimeout(() => { opened = true; btn.classList.remove('holding'); openSettings(); }, 1200);
+    };
+    const cancel = () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (btn.classList.contains('holding') && !opened) toast('おうちのひとは ボタンを ながおし してね');
+      btn.classList.remove('holding');
+    };
+    btn.addEventListener('pointerdown', start);
+    btn.addEventListener('pointerup', cancel);
+    btn.addEventListener('pointerleave', cancel);
+    btn.addEventListener('pointercancel', cancel);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  })();
+
+  function renderSettings() {
+    $('unlockSeg').innerHTML = LEVELS.map((_, i) =>
+      `<button data-u="${i + 1}" class="${save.unlockedTo === i + 1 ? 'on' : ''}">${i + 1}</button>`).join('');
+    $('scrollRows').innerHTML = LEVELS.map((lv, i) => `
+      <div class="lv-row"><div class="nm">${i + 1}. ${lv.name}</div>
+        <div class="stepper"><button data-l="${i}" data-d="-1">−</button><div class="v">${save.scrolls[i]}</div><button data-l="${i}" data-d="1">+</button></div>
+      </div>`).join('');
+    $('exportCode').value = exportCode();
+  }
+  function openSettings() {
+    renderSettings();
+    $('copyResult').textContent = ''; $('importResult').textContent = ''; $('importCode').value = '';
+    show('settings');
+  }
+  $('unlockSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    save.unlockedTo = +b.dataset.u; writeSave(); renderSettings();
+  });
+  $('scrollRows').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const i = +b.dataset.l;
+    save.scrolls[i] = Math.max(0, Math.min(STAGES_PER_LEVEL, save.scrolls[i] + (+b.dataset.d)));
+    writeSave(); renderSettings();
+  });
+  $('copyBtn').addEventListener('click', () => {
+    const ta = $('exportCode');
+    const done = (ok) => { const r = $('copyResult'); r.textContent = ok ? 'コピーしました。メモ帳などに貼り付けて保存してください。' : 'コピーできませんでした。上のコードを長押しして選択・コピーしてください。'; r.className = 'result ' + (ok ? 'ok' : 'ng'); };
+    const fallback = () => { try { ta.select(); done(document.execCommand('copy')); } catch (e) { done(false); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(() => done(true), fallback);
+    else fallback();
+  });
+  $('importBtn').addEventListener('click', () => {
+    const r = $('importResult');
+    let data;
+    try { data = importCode($('importCode').value); }
+    catch (e) { r.textContent = 'コードが正しくありません。「NT2-」から最後までコピーできているか確認してください。'; r.className = 'result ng'; return; }
+    openModal('いまの記録を、このコードの記録に置きかえますか?', () => {
+      save = data; writeSave(); renderSoundBtns(); renderSettings();
+      r.textContent = '読み込みました!'; r.className = 'result ok';
+    });
+  });
+  $('resetBtn').addEventListener('click', () => {
+    openModal('巻物・遊べるレベル・鬼ずかんを すべて消しますか?(元に戻せません)', () => {
+      const sound = save.sound;
+      save = freshSave(); save.sound = sound;
+      writeSave(); renderSettings();
+    });
+  });
+  $('settingsBack').addEventListener('click', () => { renderHome(); show('home'); });
 
   // ===== おと ON/OFF =====
   function renderSoundBtns() {
@@ -764,6 +1210,7 @@
   }));
   renderSoundBtns();
 
+  writeSave();
   renderHome();
 })();
 </script>
