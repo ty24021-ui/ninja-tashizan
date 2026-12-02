@@ -160,6 +160,8 @@
 
   .question { display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 54px; margin-top: 8px; line-height: 1; }
   .question .op { color: var(--gold); }
+  .question #qterms { display: flex; align-items: center; gap: 10px; }
+  .question.long { font-size: 44px; gap: 8px; } .question.long #qterms { gap: 6px; }
   .answer-box {
     min-width: 92px; height: 72px; border-radius: 16px; background: rgba(255,255,255,0.12);
     border: 3px dashed rgba(255,255,255,0.5); display: grid; place-items: center; padding: 0 8px;
@@ -177,7 +179,12 @@
   .hint-btn { background: transparent; color: var(--gold); border: 2px solid var(--gold); border-radius: 999px; padding: 8px 18px; font-size: 16px; }
   .dots { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
   .dot-group { display: grid; gap: 4px; }
-  .dot { width: 16px; height: 16px; border-radius: 50%; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; }
+  .hint-num { display: flex; align-items: center; gap: 4px; }
+  .ten { width: 18px; height: 34px; border-radius: 5px; font-size: 9px; color: #1b1640; display: grid; place-items: center; writing-mode: vertical-rl; }
+  .ten.a { background: #ff8a65; } .ten.b { background: #64d8cb; } .ten.c { background: #c3a6ff; }
+  .dot.c { background: #c3a6ff; }
+  .hint-none { font-size: 14px; opacity: .55; }
   .dot.a { background: #ff8a65; }
   .dot.b { background: #64d8cb; }
   .dots .plus { font-size: 22px; color: var(--gold); }
@@ -327,7 +334,7 @@
     <div class="bubble" id="bubble"></div>
   </div>
   <div class="question">
-    <span id="qa"></span><span class="op">+</span><span id="qb"></span><span class="op">=</span>
+    <span id="qterms"></span><span class="op">=</span>
     <div class="answer-box" id="answerBox"></div>
   </div>
   <div class="message" id="message"></div>
@@ -690,25 +697,38 @@
   const ri = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
   const pick = (arr) => arr[ri(0, arr.length - 1)];
   const LEVELS = [
-    { name: 'みならい', desc: 'こたえが 5まで ・ よるの やま', color: '#d4ffe4',
+    { name: 'みならい', desc: 'こたえが 10まで ・ よるの やま', color: '#d4ffe4',
       enemies: ['koni_red', 'koni_blue', 'koni_yellow', 'koni_green'], boss: ['koni_boss'],
-      gen: () => { const s = ri(2, 5); const a = ri(1, s - 1); return [a, s - a]; } },
-    { name: 'げにん', desc: 'こたえが 10まで ・ おにの むら', color: '#bfe8ff',
+      gen: () => { const s = ri(5, 10); const a = ri(1, s - 1); return [a, s - a]; } },
+    { name: 'げにん', desc: '10と いくつ・20まで ・ おにの むら', color: '#bfe8ff',
       enemies: ['akaoni', 'aooni', 'midorioni'], boss: ['aka_boss'],
-      gen: () => { const s = ri(4, 10); const a = ri(1, s - 1); return [a, s - a]; } },
-    { name: 'ちゅうにん', desc: '10と いくつ ・ おにがしま', color: '#ffd6e8',
-      enemies: ['kurooni', 'murasakioni', 'hitotsume'], boss: ['ooni'],
       gen: () => {
         const r = Math.random();
-        if (r < 0.3) { const a = ri(1, 9); return [a, 10 - a]; }           // あわせて 10
-        const n = ri(1, 9); return r < 0.65 ? [10, n] : [n, 10];           // 10+3 など
+        if (r < 0.2) { const a = ri(1, 9); return [a, 10 - a]; }                 // あわせて 10
+        if (r < 0.5) { const n = ri(1, 9); return Math.random() < .5 ? [10, n] : [n, 10]; } // 10+3
+        const t = ri(11, 17), o = ri(1, 19 - t);                                  // 13+4(くりあがりなし)
+        return Math.random() < .5 ? [t, o] : [o, t];
       } },
-    { name: 'じょうにん', desc: 'くりあがり ・ じごくの もん', color: '#ffe9a8',
-      enemies: ['kinoni', 'mitsume', 'honoo'], boss: ['gozu', 'mezu'],
+    { name: 'ちゅうにん', desc: 'くりあがり ・ おにがしま', color: '#ffd6e8',
+      enemies: ['kurooni', 'murasakioni', 'hitotsume'], boss: ['ooni'],
       gen: () => { let a, b; do { a = ri(2, 9); b = ri(2, 9); } while (a + b <= 10); return [a, b]; } },
-    { name: 'とうりょう', desc: 'ぜんぶ まぜて 20まで ・ じごく', color: '#ffb199',
+    { name: 'じょうにん', desc: '3つの かず ・ じごくの もん', color: '#ffe9a8',
+      enemies: ['kinoni', 'mitsume', 'honoo'], boss: ['gozu', 'mezu'],
+      gen: () => {
+        if (Math.random() < 0.3) return LEVELS[2].gen();                          // くりあがり
+        if (Math.random() < 0.4) { const a = ri(1, 9); const c = ri(1, 9); return [a, 10 - a, c]; } // 7+3+5
+        let n; do { n = [ri(1, 9), ri(1, 9), ri(1, 9)]; } while (n[0] + n[1] + n[2] > 20);
+        return n;
+      } },
+    { name: 'とうりょう', desc: 'おおきな かず ・ じごく', color: '#ffb199',
       enemies: ['akaoni', 'aooni', 'midorioni', 'kurooni', 'murasakioni', 'hitotsume', 'kinoni', 'mitsume', 'honoo'], boss: ['enma'],
-      gen: () => LEVELS[ri(0, 3)].gen() },
+      gen: () => {
+        const r = Math.random();
+        if (r < 0.25) { const a = ri(1, 8); return [a * 10, ri(1, 9 - a) * 10]; }   // 30+40
+        if (r < 0.5) { const t = ri(2, 8) * 10 + ri(1, 8), o = ri(1, 9 - (t % 10)); return [t, o]; } // 23+5
+        if (r < 0.75) { const t = ri(1, 8) * 10 + ri(2, 9); let o; do { o = ri(2, 9); } while ((t % 10) + o <= 10); return [t, o]; } // 27+5(くりあがり)
+        return LEVELS[3].gen();                                                     // 3つの かず
+      } },
   ];
   const STAGES_PER_LEVEL = 3;  // 1レベルの巻物の数
   const NORMAL_ONI = 9;        // ボスの前に出てくる鬼の数(10ぴき目がボス)
@@ -881,12 +901,12 @@
     const seen = new Set();
     let guard = 0;
     while (qs.length < count && guard++ < 500) {
-      const [a, b] = LEVELS[levelIdx].gen();
-      const key = a + '+' + b;
+      const nums = LEVELS[levelIdx].gen();
+      const key = nums.join('+');
       if (seen.has(key) && guard < 200) continue;  // 同じ問題は なるべく出さない
       if (qs.length && qs[qs.length - 1].key === key) continue;
       seen.add(key);
-      qs.push({ a, b, key });
+      qs.push({ nums, key, sum: nums.reduce((x, y) => x + y, 0) });
     }
     return qs;
   }
@@ -906,7 +926,7 @@
     const bossId = pick(lv.boss);
     st.plan.push(bossId);
     st.qs = makeQuestions(levelIdx, NORMAL_ONI + ONI[bossId].boss);
-    st.ei = 0; st.qi = 0;
+    st.ei = 0; st.qi = 0; st.hintLeft = HINTS_PER_STAGE;
     $('lvLabel').textContent = `レベル${levelIdx + 1} ${lv.name}`;
     setBg(levelIdx + 1);
     show('play');
@@ -946,8 +966,8 @@
   function nextQuestion(newOni) {
     st.input = ''; st.miss = 0; st.busy = false;
     const q = st.qs[st.qi];
-    $('qa').textContent = q.a;
-    $('qb').textContent = q.b;
+    $('qterms').innerHTML = q.nums.map(n => `<span class="num">${n}</span>`).join('<span class="op">+</span>');
+    document.querySelector('.question').classList.toggle('long', q.nums.length > 2 || q.sum >= 20);
     $('message').textContent = '';
     $('message').className = 'message';
     $('answerBox').className = 'answer-box';
@@ -979,18 +999,31 @@
     box.classList.toggle('filled', st.input !== '');
     $('goKey').disabled = st.input === '';
   }
+  const HINTS_PER_STAGE = 2;  // 1ステージで つかえる ヒントの かず
   function renderHintButton() {
-    $('hintArea').innerHTML = '<button class="hint-btn" id="hintBtn">ヒントを みる</button>';
-    $('hintBtn').addEventListener('click', showHint);
+    if (st.hintLeft <= 0) {
+      $('hintArea').innerHTML = '<div class="hint-none">ヒントは もう つかえないよ</div>';
+      return;
+    }
+    $('hintArea').innerHTML = `<button class="hint-btn" id="hintBtn">ヒントを みる(のこり ${st.hintLeft})</button>`;
+    $('hintBtn').addEventListener('click', () => { if (st.busy) return; st.hintLeft--; sfx.button(); showHint(); });
   }
+  // 10は「10の ぼう」、のこりは ●で あらわす
   function dotsGroup(n, cls) {
+    const tens = Math.floor(n / 10), ones = n % 10;
     let h = '';
-    for (let i = 0; i < n; i++) h += `<div class="dot ${cls}"></div>`;
-    return `<div class="dot-group" style="grid-template-columns:repeat(${Math.min(n, 5)},16px)">${h}</div>`;
+    for (let i = 0; i < tens; i++) h += `<div class="ten ${cls}">10</div>`;
+    if (ones) {
+      let d = '';
+      for (let i = 0; i < ones; i++) d += `<div class="dot ${cls}"></div>`;
+      h += `<div class="dot-group" style="grid-template-columns:repeat(${Math.min(ones, 5)},14px)">${d}</div>`;
+    }
+    return `<div class="hint-num">${h}</div>`;
   }
   function showHint() {
     const q = st.qs[st.qi];
-    $('hintArea').innerHTML = `<div class="dots">${dotsGroup(q.a, 'a')}<span class="plus">+</span>${dotsGroup(q.b, 'b')}</div>`;
+    const cls = ['a', 'b', 'c'];
+    $('hintArea').innerHTML = `<div class="dots">${q.nums.map((n, i) => dotsGroup(n, cls[i])).join('<span class="plus">+</span>')}</div>`;
   }
 
   function press(k) {
@@ -1009,7 +1042,7 @@
     if (st.input === '') return;
     const q = st.qs[st.qi];
     const box = $('answerBox');
-    if (parseInt(st.input, 10) === q.a + q.b) {
+    if (parseInt(st.input, 10) === q.sum) {
       st.busy = true;
       box.classList.add('right');
       $('message').textContent = pick(['せいかい!', 'すごい!', 'やったね!', 'おみごと!']);
@@ -1053,7 +1086,6 @@
       st.input = '';
       renderInput();
       box.classList.add('wrong');
-      if (st.miss >= 2) showHint();   // 2かい まちがえたら ヒントを だす
     }
   }
 
