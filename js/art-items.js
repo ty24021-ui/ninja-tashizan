@@ -219,7 +219,7 @@ function numberLine(min, max, mark) {
     <path d="M${mx} 26 l-7 -12 h14z" fill="#ffcc33"/></svg>`;
 }
 // とけい(h じ m ふん)
-function clockSVG(h, m) {
+function clockSVG(h, m, opt = {}) {
   let ticks = '';
   for (let i = 0; i < 60; i++) {
     const a = i * 6 * Math.PI / 180, big = i % 5 === 0, r1 = big ? 80 : 84;
@@ -233,8 +233,8 @@ function clockSVG(h, m) {
   const ha = ((h % 12) + m / 60) * 30, ma = m * 6;
   return `<svg class="clock" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
     <circle cx="100" cy="100" r="96" fill="#8a5a2a"/><circle cx="100" cy="100" r="90" fill="#fffdf5"/>${ticks}${nums}
-    <line x1="100" y1="100" x2="100" y2="48" stroke="#1d2a5a" stroke-width="9" stroke-linecap="round" transform="rotate(${ha} 100 100)"/>
-    <line x1="100" y1="100" x2="100" y2="20" stroke="#c62828" stroke-width="5" stroke-linecap="round" transform="rotate(${ma} 100 100)"/>
+    ${opt.hands === 'none' ? '' : `<line class="hh" x1="100" y1="100" x2="100" y2="48" stroke="#1d2a5a" stroke-width="9" stroke-linecap="round" transform="rotate(${opt.ha ?? ha} 100 100)"/>`}
+    ${opt.hands === 'none' || opt.hands === 'hour' ? '' : `<line class="mh" x1="100" y1="100" x2="100" y2="20" stroke="#c62828" stroke-width="5" stroke-linecap="round" transform="rotate(${opt.ma ?? ma} 100 100)"/>`}
     <circle cx="100" cy="100" r="7" fill="#333"/></svg>`;
 }
 

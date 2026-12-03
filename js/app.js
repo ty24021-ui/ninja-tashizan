@@ -9,7 +9,7 @@
   // u: 単元ごとの {s: 巻物の数, p: 免許皆伝に 合格したか}
   // b: 巻の ボスを たおしたか  L: 道場の クリア回数  z: ずかん  m: 音  ul: 設定で 開けた 単元
   const SAVE_KEY = 'ninja-tashizan-v1';
-  const freshSave = () => ({ v: 3, u: {}, b: {}, L: {}, z: {}, c: 0, m: true, ul: 1 });
+  const freshSave = () => ({ v: 3, u: {}, b: {}, L: {}, z: {}, c: 0, m: true, ul: 1, s: {} });
   function normalize(d) {
     const s = freshSave();
     if (!d || typeof d !== 'object') return s;
@@ -28,6 +28,9 @@
       for (const b of BOOKS) if (d.b && d.b[b.id]) s.b[b.id] = true;
       for (const l of LEGACY) if (d.L && d.L[l.id] > 0) s.L[l.id] = d.L[l.id] | 0;
       if (typeof d.ul === 'number') s.ul = Math.max(1, Math.min(UNITS.length, d.ul | 0));
+      if (d.s && typeof d.s === 'object') for (const [k, r] of Object.entries(d.s)) {
+        if (/^u\d\d:\d+$/.test(k) && Array.isArray(r)) s.s[k] = [r[0] | 0, r[1] | 0, String(r[2] || '').replace(/[^01]/g, '').slice(-5)];
+      }
     }
     return s;
   }
@@ -39,6 +42,27 @@
   const unitOpen = (i) => UNITS[i].built && (i === 0 || i < save.ul || uRec(UNITS[i - 1]).p);
   const bookOpen = (b) => b.units.every(i => UNITS[i].built && uRec(UNITS[i]).p);
   const bookOf = (i) => BOOKS.find(b => b.units.includes(i));
+
+  // ===== にがての きろく =====
+  // さいきん 5かいの けっか(1=1かいで せいかい、0=まちがえた)の 0の かずが「にがてど」
+  const weakness = (gid) => { const r = save.s[gid]; return r ? (r[2].match(/0/g) || []).length : 0; };
+  function record(p, ok) {
+    if (!p || !p.gid || !/^u\d\d:/.test(p.gid)) return;
+    const r = save.s[p.gid] || (save.s[p.gid] = [0, 0, '']);
+    r[0]++; if (ok) r[1]++; r[2] = (r[2] + (ok ? '1' : '0')).slice(-5);
+    writeSave();
+  }
+  function weakGens() {
+    const out = [];
+    UNITS.forEach((u, ui) => { if (u.built && unitOpen(ui)) u.gens.forEach(g => { const z = weakness(g.id); if (z > 0) out.push({ g, ui, z }); }); });
+    return out.sort((a, b) => b.z - a.z);
+  }
+  const strip = (h) => String(h || '').replace(/<rt>[^<]*<\/rt>/g, '').replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  function sampleText(g) {
+    const p = g.f(), q = p.steps ? Object.assign({}, p, p.steps[0]) : p;
+    const t = strip(q.text) || (q.eq ? q.eq.join(' ') : '');
+    return t.length > 34 ? t.slice(0, 33) + '…' : t;
+  }
 
   // 引き継ぎコード: NT3- と きろくを Base64(英数字)に したもの
   const exportCode = () => 'NT3-' + btoa(JSON.stringify(save));
@@ -150,6 +174,9 @@
     $('scrollTotal').innerHTML = `${scrollSVG(true, true)} めんきょ ${passed} / ${UNITS.length}`;
     const seen = ONI_ORDER.filter(id => save.z[id]).length;
     $('zukanBtn').textContent = `👹 ずかん ${seen} / ${ONI_ORDER.length}`;
+    const wk = weakGens().length;
+    $('reviewBtn').textContent = `🔁 にがて ${wk}`;
+    $('reviewBtn').classList.toggle('off', !wk);
     let h = '';
     BOOKS.forEach((b, bi) => {
       h += `<div class="book"><div class="book-h"><span>まき${bi + 1}</span> ${R(b.name)} ${save.b[b.id] ? '👑' : ''}</div>`;
@@ -235,8 +262,15 @@
     if (cfg.mode === 'train' || cfg.mode === 'test') {
       const u = UNITS[cfg.unit], n = cfg.mode === 'train' ? 5 : 10;
       st.plan = pickEnemies(u.enemies, n).map(id => ({ id, hp: 1 }));
-      gens = u.gens; bg = bookOf(cfg.unit).bg;
+      gens = cfg.mode === 'train' ? u.gens.map(g => Object.assign({}, g, { w: g.w * (1 + weakness(g.id)) })) : u.gens;
+      bg = bookOf(cfg.unit).bg;
       label = `${u.no}. ${R(u.name)}` + (cfg.mode === 'test' ? ' <span class="test-tag">テスト</span>' : '');
+    } else if (cfg.mode === 'review') {
+      const ws = weakGens().slice(0, 6);
+      if (!ws.length) { toast('にがては もう ないよ!'); renderHome(); show('home'); return; }
+      gens = ws.map(x => Object.assign({}, x.g, { w: x.z }));
+      st.plan = pickEnemies([...new Set(ws.flatMap(x => UNITS[x.ui].enemies))], 5).map(id => ({ id, hp: 1 }));
+      bg = bookOf(ws[0].ui).bg; label = '🔁 にがて しゅぎょう';
     } else if (cfg.mode === 'boss') {
       const b = BOOKS[cfg.book], pool = b.units.flatMap(i => UNITS[i].enemies);
       st.plan = pickEnemies(pool, 2).map(id => ({ id, hp: 1 })).concat([{ id: b.boss, hp: b.bossHp, boss: true }]);
@@ -284,7 +318,7 @@
   }
 
   function nextQuestion(newEnemy) {
-    st.input = ''; st.sel = new Set(); st.busy = false; st.hintStep = 0; st.tried = false; st.step = 0;
+    st.input = ''; st.sel = new Set(); st.busy = false; st.hintStep = 0; st.tried = false; st.step = 0; st.wrong = false;
     renderProblem();
     renderProgress();
     renderHint();
@@ -326,7 +360,7 @@
     q.classList.toggle('long', !!p.eq && (p.eq.length > 5 || p.answer >= 20));
     $('ansRow').innerHTML = ansH; $('ansRow').style.display = ansH ? '' : 'none';
     $('keypad').style.display = p.type === 'input' ? '' : 'none';
-    $('tapGo').style.display = p.type === 'tapN' ? '' : 'none';
+    $('tapGo').style.display = p.type === 'tapN' || p.type === 'clock' ? '' : 'none';
     const ch = $('choices');
     if (p.type === 'choice') {
       ch.className = 'choices ' + (p.choiceCls || '');
@@ -334,6 +368,50 @@
       ch.style.display = '';
     } else { ch.innerHTML = ''; ch.style.display = 'none'; }
     if (p.type === 'input') renderInput();
+    if (p.type === 'clock') setupClock(p);
+  }
+
+  // ----- とけいの はりを ゆびで うごかす -----
+  const handAngles = (c) => ({ h: ((c.h % 12) * 30 + (c.m >= 30 ? 15 : 0)) % 360, m: (c.m * 6) % 360, hExact: ((c.h % 12) + c.m / 60) * 30 });
+  function setupClock(p) {
+    const c = p.clock, ok = handAngles(c);
+    st.ca = { h: c.mode === 'minute' ? ok.hExact : 0, m: 0, sel: 'm' };
+    $('qVisual').innerHTML = `<div class="clockset">${c.mode === 'both' ? `<div class="handsel"><button data-h="h" class="hs-h">みじかい はり</button><button data-h="m" class="hs-m on">ながい はり</button></div>` : ''}
+      ${clockSVG(12, 0, { ha: st.ca.h, ma: st.ca.m })}<div class="clk-note">${R(c.mode === 'both' ? 'うごかす はりを えらんで、ゆびで まわそう' : 'ながい はり(あか)を ゆびで まわそう')}</div></div>`;
+    const svg = $('qVisual').querySelector('svg.clock');
+    svg.classList.add('interactive');
+    drawHands();
+    let drag = false;
+    const angle = (e) => {
+      const r = svg.getBoundingClientRect();
+      let a = Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
+      return a < 0 ? a + 360 : a;
+    };
+    const move = (e) => {
+      if (st.busy) return;
+      const a = angle(e);
+      if (st.ca.sel === 'm') st.ca.m = (Math.round(a / 30) * 30) % 360;   // 5ふんずつ
+      else st.ca.h = (Math.round(a / 15) * 15) % 360;                       // すうじ と まんなか
+      drawHands();
+    };
+    svg.addEventListener('pointerdown', (e) => { e.preventDefault(); drag = true; try { svg.setPointerCapture(e.pointerId); } catch (er) {} move(e); });
+    svg.addEventListener('pointermove', (e) => { if (drag) move(e); });
+    ['pointerup', 'pointercancel'].forEach(ev => svg.addEventListener(ev, () => { if (drag) sfx.tap(); drag = false; }));
+    $('qVisual').querySelectorAll('.handsel button').forEach(b => b.addEventListener('click', () => {
+      st.ca.sel = b.dataset.h; sfx.button();
+      $('qVisual').querySelectorAll('.handsel button').forEach(x => x.classList.toggle('on', x === b));
+      drawHands();
+    }));
+  }
+  function drawHands() {
+    const svg = $('qVisual').querySelector('svg.clock'); if (!svg) return;
+    const hh = svg.querySelector('.hh'), mh = svg.querySelector('.mh');
+    hh.setAttribute('transform', `rotate(${st.ca.h} 100 100)`); mh.setAttribute('transform', `rotate(${st.ca.m} 100 100)`);
+    hh.classList.toggle('active', st.ca.sel === 'h'); mh.classList.toggle('active', st.ca.sel === 'm');
+  }
+  function clockCorrect() {
+    const c = P().clock, ok = handAngles(c);
+    return st.ca.m === ok.m && (c.mode === 'minute' || st.ca.h === ok.h);
   }
   function renderInput() {
     const box = $('answerBox'); if (!box) return;
@@ -396,7 +474,9 @@
     else if (p.type === 'tapN') { sfx.tap(); st.sel.has(i) ? st.sel.delete(i) : st.sel.add(i); b.classList.toggle('sel'); }
   });
   $('tapGo').addEventListener('click', () => {
-    const p = P(); if (st.busy || p.type !== 'tapN') return;
+    const p = P(); if (st.busy) return;
+    if (p.type === 'clock') return judge(clockCorrect());
+    if (p.type !== 'tapN') return;
     if (!st.sel.size) return toast('おばけを タップしてから おしてね');
     const ok = st.sel.size === p.answer.length && p.answer.every(i => st.sel.has(i));
     judge(ok);
@@ -408,6 +488,7 @@
     const p = P();
     if (p.type === 'input') { const box = $('answerBox'); if (box) { box.textContent = p.answer; box.classList.add('shown'); } }
     if (p.type === 'choice') { const b = $('choices').querySelector(`[data-i="${p.answer}"]`); if (b) b.classList.add('right'); }
+    if (p.type === 'clock') { const ok = handAngles(p.clock); st.ca.h = p.clock.mode === 'minute' ? st.ca.h : ok.h; st.ca.m = ok.m; drawHands(); }
     if (p.type === 'tap1' || p.type === 'tapN') {
       const ans = Array.isArray(p.answer) ? p.answer : [p.answer];
       $('qVisual').querySelectorAll('.lu').forEach(b => { b.classList.remove('sel'); if (ans.includes(+b.dataset.i)) b.classList.add('ans'); });
@@ -428,6 +509,7 @@
     }
     if (ok) {
       st.busy = true;
+      record(base, !st.wrong);
       if (box) box.classList.add('right');
       $('message').textContent = pick(['せいかい!', 'すごい!', 'やったね!', 'おみごと!']);
       $('message').className = 'message good';
@@ -456,6 +538,8 @@
       return;
     }
     // まちがい
+    st.wrong = true;
+    if (st.cfg.mode === 'test') record(base, false);
     try { navigator.vibrate && navigator.vibrate(120); } catch (er) {}
     sfx.wrong();
     setOni('laugh', 'laugh');
@@ -505,6 +589,10 @@
         title = 'あと すこし!'; art = `<div class="score">${score}<small> / 10</small></div>`;
         sub = 'ぜんぶ せいかいで ごうかく だよ。<br>しゅぎょうを して また ちょうせんしよう!';
       }
+    } else if (c.mode === 'review') {
+      const left = weakGens().length;
+      title = 'にがてに ちょうせん!'; art = '<div class="crown">💪</div>';
+      sub = left ? `のこりの にがて: ${left}しゅるい<br>また ちょうせん しよう!` : 'にがてが ぜんぶ なくなった!';
     } else if (c.mode === 'boss') {
       const b = BOOKS[c.book];
       title = `まき${c.book + 1} クリア!`; art = '<div class="crown">👑</div>';
@@ -559,6 +647,11 @@
     }).join('');
   }
   $('zukanBtn').addEventListener('click', () => { sfx.button(); renderZukan(); show('zukan'); });
+  $('reviewBtn').addEventListener('click', () => {
+    sfx.button();
+    if (!weakGens().length) return toast('にがては まだ ないよ! すごい!');
+    startStage({ mode: 'review' });
+  });
   $('zukanBack').addEventListener('click', () => { renderHome(); show('home'); });
 
   // ===== おうちのひと せってい(ながおしで ひらく) =====
@@ -586,7 +679,70 @@
         <button class="pass${r.p ? ' on' : ''}" data-p="${u.no - 1}">${r.p ? '合格' : '未合格'}</button></div>`;
     }).join('');
     $('exportCode').value = exportCode();
+    renderReport();
   }
+  // ----- 成績表 -----
+  function renderReport() {
+    let tA = 0, tC = 0;
+    const rows = builtUnits().map(u => {
+      let a = 0, c = 0;
+      for (const [k, r] of Object.entries(save.s)) if (k.startsWith(u.id + ':')) { a += r[0]; c += r[1]; }
+      tA += a; tC += c;
+      const pct = a ? Math.round(c / a * 100) : null;
+      const bar = pct === null ? '' : `<div class="rbar"><div style="width:${pct}%;background:${pct >= 90 ? '#4ad0a8' : pct >= 70 ? '#ffcc33' : '#ff7a6a'}"></div></div>`;
+      return `<tr><td>${u.no}</td><td class="rn">${R(u.name)}</td><td>${pct === null ? '—' : pct + '%'}${bar}</td><td>${a}</td><td>${uRec(u).p ? '合格' : ''}</td></tr>`;
+    }).join('');
+    $('report').innerHTML = `<div class="rsum">これまでに答えた問題: ${tA}問 / 1回目で正解: ${tA ? Math.round(tC / tA * 100) : 0}%</div>
+      <table class="rtable"><tr><th></th><th>単元</th><th>正解率</th><th>問題数</th><th></th></tr>${rows}</table>`;
+    const ws = weakGens().slice(0, 8);
+    $('weakList').innerHTML = ws.length ? ws.map(x => `<div class="wk"><span class="wu">${UNITS[x.ui].no}</span><span class="wt">例: ${sampleText(x.g)}</span><span class="wz">${'●'.repeat(x.z)}</span></div>`).join('')
+      : '<div class="note">今は苦手な問題はありません。</div>';
+    $('printUnit').innerHTML = builtUnits().map(u => `<option value="${u.no - 1}">${u.no}. ${strip(R(u.name))}</option>`).join('');
+  }
+  $('statsReset').addEventListener('click', () => openModal('成績と苦手の記録だけを消しますか?(巻物・合格・ずかんは残ります)', () => { save.s = {}; writeSave(); renderSettings(); }));
+
+  // ----- 印刷用の 確認テスト -----
+  const LETTERS = ['あ', 'い', 'う', 'え'];
+  function printItem(p, n) {
+    let text = p.text || '';
+    if (p.type === 'tap1' || p.type === 'tapN') text = text.replace('タップしよう', '○で かこもう');
+    if (p.type === 'clock') text = R(p.clock.mode === 'both' ? `とけいに はりを かきましょう。「${p.answer}」` : `とけいに ながい はりを かきましょう。「${p.answer}」`);
+    let h = `<div class="pq"><div class="pn">${n}</div><div class="pb"><div class="ptext">${text || R('けいさん しましょう')}</div>`;
+    if (p.eq) h += `<div class="peq">${p.eq.map(t => t === '?' ? '<span class="pbox"></span>' : t).join(' ')}</div>`;
+    if (p.type === 'clock') h += `<div class="pvis">${clockSVG(p.clock.h, p.clock.m, { hands: p.clock.mode === 'both' ? 'none' : 'hour' })}</div>`;
+    else if (p.visual) h += `<div class="pvis">${p.visual}</div>`;
+    if (p.type === 'input' && !p.eq) h += `<div class="pans">こたえ <span class="pbox"></span> ${p.suffix || ''}</div>`;
+    if (p.type === 'choice') {
+      const plain = p.choices.every(c => LETTERS.includes(strip(c)));   // えらぶ ものが「あ」「い」そのもの
+      h += plain ? `<div class="pans">あてはまる ほうに ○を つけよう: ${p.choices.map(c => `<span class="pc">${c}</span>`).join(' ')}</div>`
+        : `<div class="pch">${p.choices.map((c, i) => `<div class="pc"><span class="pl">${LETTERS[i]}</span>${c}</div>`).join('')}</div><div class="pans">こたえ <span class="pbox"></span></div>`;
+    }
+    return h + '</div></div>';
+  }
+  function answerText(p) {
+    if (p.type === 'input') return `${p.answer} ${strip(p.suffix)}`;
+    if (p.type === 'choice') {
+      const c = p.choices[p.answer];
+      if (p.choices.every(x => LETTERS.includes(strip(x)))) return strip(c);
+      return LETTERS[p.answer] + (c.includes('<svg') ? '' : `(${strip(c)})`);
+    }
+    if (p.type === 'clock') return `${p.answer}(${p.clock.mode === 'both' ? 'ながい はりと みじかい はり' : 'ながい はり'}を かけて いれば せいかい)`;
+    const from = (p.visual || '').includes('lineup vert') ? 'うえ' : 'ひだり';
+    const ans = (Array.isArray(p.answer) ? p.answer : [p.answer]).map(i => i + 1).sort((a, b) => a - b);
+    return `${from}から ${ans.join('・')}ばんめ`;
+  }
+  function printWorksheet(ui) {
+    const u = UNITS[ui];
+    const probs = makeProblems(u.gens.filter(g => !g.train), 10);
+    $('printArea').innerHTML = `<div class="phead"><h1>にんじゃ さんすう かくにんテスト</h1>
+        <div class="pinfo"><span>${u.no}. ${R(u.name)}</span><span>なまえ(　　　　　　　)</span><span>　　/ 10</span></div></div>
+      <div class="pgrid">${probs.map((p, i) => printItem(p, i + 1)).join('')}</div>
+      <div class="pbreak"></div><h2>こたえ(おうちの ひと よう)</h2>
+      <ol class="pkey">${probs.map(p => `<li>${R(answerText(p))}</li>`).join('')}</ol>`;
+    setTimeout(() => window.print(), 200);
+  }
+  $('printBtn').addEventListener('click', () => printWorksheet(+$('printUnit').value));
+  window.addEventListener('afterprint', () => { $('printArea').innerHTML = ''; });
   function openSettings() {
     renderSettings();
     $('copyResult').textContent = ''; $('importResult').textContent = ''; $('importCode').value = '';
@@ -633,7 +789,7 @@
   ['soundBtnHome', 'soundBtnPlay'].forEach(id => $(id).addEventListener('click', () => {
     save.m = !save.m; writeSave(); renderSoundBtns(); if (save.m) sfx.button();
   }));
-  window.__NT = { st, P };   // 動作確認(テスト)用
+  window.__NT = { st, P, solveClock() { const ok = handAngles(P().clock); st.ca.m = ok.m; if (P().clock.mode !== 'minute') st.ca.h = ok.h; drawHands(); }, weakGens };   // 動作確認(テスト)用
   $('shuriken').innerHTML = SHURIKEN_SVG;
   renderSoundBtns();
   writeSave();

@@ -291,6 +291,17 @@ const FUN = (m) => m + ([1, 3, 4, 6, 8, 0].includes(m % 10) ? 'ぷん' : 'ふん
 const jiStr = (h, m) => m === 0 ? `${h}じ` : m === 30 ? `${h}じはん` : `${h}じ${FUN(m)}`;
 const nextH = (h) => h % 12 + 1;
 const U09 = [
+  { w: 2, f() {
+    const h = ri(1, 12), m = pick([0, 30]);
+    return { type: 'clock', clock: { h, m, mode: 'both' }, text: R(`はりを うごかして「${jiStr(h, m)}」に しよう`), answer: jiStr(h, m), key: 'set' + h + m,
+      hints: [R(m ? 'ながい はり(あか)は 6、はんの ときは みじかい はり(あお)が すうじと すうじの まんなか' : 'ながい はり(あか)は 12 だよ'),
+        R(m ? `みじかい はりは ${h}と ${nextH(h)}の まんなか` : `みじかい はりは ${h}を さすよ`)] };
+  } },
+  { w: 2, f() {
+    const h = ri(1, 11), m = pick([5, 10, 15, 20, 25, 35, 40, 45, 50, 55]);
+    return { type: 'clock', clock: { h, m, mode: 'minute' }, text: R(`ながい はりを うごかして「${jiStr(h, m)}」に しよう`), answer: jiStr(h, m), key: 'mset' + h + m,
+      hints: [R('ながい はりは すうじ 1つぶんで 5ふん'), R(`5、10、15…と かぞえると ${m}ふんは すうじの ${m / 5}`)] };
+  } },
   { w: 3, f() {
     const h = ri(1, 12);
     return choiceP({ text: R('この とけいは なんじ?'), visual: clockSVG(h, 0), key: 'h' + h,
@@ -596,7 +607,7 @@ const UNITS = [
   { id: 'u14', name: 'かたちづくり', goal: 'いろいたや ぼうで かたちを つくろう', enemies: ['nurikabe', 'rokurokubi', 'honoo'], gens: U14 },
   { id: 'u15', name: '100までの かず', goal: '120までの かずと、ずを つかった おはなしの もんだい', enemies: ['mitsume', 'kinoni', 'nurarihyon'], gens: U15 },
 ];
-UNITS.forEach((u, i) => { u.no = i + 1; u.built = !!u.gens; });
+UNITS.forEach((u, i) => { u.no = i + 1; u.built = !!u.gens; (u.gens || []).forEach((g, k) => { g.id = u.id + ':' + k; }); });
 
 const BOOKS = [
   { id: 'b1', name: 'かずの しゅぎょう', units: [0, 1, 2], boss: 'koni_boss', bossHp: 3, bg: 1 },
@@ -610,8 +621,11 @@ const BOOKS = [
 function genFrom(gens) {
   const total = gens.reduce((s, g) => s + g.w, 0);
   let r = Math.random() * total;
-  for (const g of gens) { if ((r -= g.w) < 0) return g.f(); }
-  return gens[gens.length - 1].f();
+  let pickG = gens[gens.length - 1];
+  for (const g of gens) { if ((r -= g.w) < 0) { pickG = g; break; } }
+  const p = pickG.f();
+  p.gid = pickG.id;   // どの しゅるいの 問題か(にがての きろく用)
+  return p;
 }
 // count もんの 問題を つくる(おなじ問題が つづかないように)
 function makeProblems(gens, count) {

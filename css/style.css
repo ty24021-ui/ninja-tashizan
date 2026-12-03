@@ -493,3 +493,85 @@ ruby rt { font-size: 0.5em; font-weight: 700; opacity: .9; }
 .ldots .me { color: var(--accent); }
 .ldots .lf { font-size: 14px; color: var(--gold); margin-right: 6px; letter-spacing: 0; }
 @media (max-height: 760px) { .tapes { width: 290px; } .hc { height: 32px; } }
+
+/* にがて・とけいの はり */
+.pill.review { background: rgba(74,208,168,.25); border: 2px solid rgba(74,208,168,.7); }
+.pill.review.off { opacity: .5; }
+.home-row { flex-wrap: wrap; }
+.clockset { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.handsel { display: flex; gap: 8px; }
+.handsel button { padding: 6px 14px; border-radius: 999px; font-size: 15px; background: var(--card-strong); border: 2px solid transparent; }
+.handsel .hs-h.on { background: #1d2a5a; border-color: #8ab4ff; }
+.handsel .hs-m.on { background: #c62828; border-color: #ffb4a3; }
+.clock.interactive { width: 210px; height: 210px; touch-action: none; cursor: pointer; }
+.clock .active { filter: drop-shadow(0 0 4px #ffcc33); }
+.clk-note { font-size: 13px; opacity: .8; line-height: 1.8; }
+@media (max-height: 760px) { .clock.interactive { width: 170px; height: 170px; } }
+
+/* 成績表 */
+.sec h3.sub { margin-top: 14px; }
+.rsum { font-size: 14px; margin-bottom: 6px; }
+.rtable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rtable th, .rtable td { padding: 5px 3px; border-bottom: 1px solid rgba(255,255,255,.1); text-align: left; vertical-align: middle; }
+.rtable .rn { line-height: 1.7; }
+.rbar { width: 60px; height: 6px; background: rgba(255,255,255,.15); border-radius: 3px; margin-top: 2px; }
+.rbar div { height: 100%; border-radius: 3px; }
+.wk { display: flex; gap: 8px; align-items: center; font-size: 13px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.wu { background: var(--gold); color: #1b1640; border-radius: 6px; padding: 0 6px; font-weight: 700; }
+.wt { flex: 1; } .wz { color: #ff7a6a; letter-spacing: 1px; }
+.psel { width: 100%; height: 44px; border-radius: 10px; font-size: 15px; padding: 0 8px; }
+
+/* 印刷 */
+#printArea { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body { background: #fff !important; color: #000 !important; height: auto !important; overflow: visible !important; }
+  body > *:not(#printArea) { display: none !important; }
+  #printArea { display: block; font-family: "Hiragino Maru Gothic ProN", "Noto Sans JP", sans-serif; color: #000; font-size: 15pt; }
+  #printArea * { color: #000; text-shadow: none !important; animation: none !important; }
+  .phead h1 { font-size: 18pt; margin: 0 0 4px; }
+  .pinfo { display: flex; justify-content: space-between; font-size: 13pt; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 6px; line-height: 2; }
+  .pq { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #999; break-inside: avoid; page-break-inside: avoid; }
+  .pn { flex: 0 0 34px; height: 34px; border: 2px solid #000; border-radius: 50%; display: grid; place-items: center; font-weight: 800; }
+  .pb { flex: 1; }
+  .ptext { line-height: 2.1; }
+  .peq { font-size: 24pt; font-weight: 800; margin: 4px 0; display: flex; align-items: center; gap: 8px; }
+  .pbox { display: inline-block; width: 60px; height: 38px; border: 2px solid #000; border-radius: 6px; vertical-align: middle; }
+  .pans { margin-top: 4px; display: flex; align-items: center; gap: 8px; }
+  .pvis { margin: 4px 0; }
+  .pvis .clock { width: 150px; height: 150px; }
+  .pch { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .pc { display: flex; align-items: center; gap: 4px; border: 1px solid #999; border-radius: 8px; padding: 2px 8px; }
+  .pc .pl { font-weight: 800; }
+  .pc .pic svg { width: 70px; height: 70px; }
+  .pbreak { break-before: page; page-break-before: always; }
+  .pkey { line-height: 2.2; font-size: 14pt; }
+  #printArea svg text[fill="#fff"] { fill: #000 !important; }
+  #printArea svg line[stroke="#fff"] { stroke: #000 !important; }
+  #printArea .tapes rect[fill="none"] { stroke: #888 !important; }
+  #printArea .glasses path { stroke: #333 !important; }
+  #printArea .glasses text { fill: #000 !important; }
+  #printArea .nb, #printArea .hc { background: #fff; border: 1.5px solid #000; }
+  #printArea .nb.q, #printArea .hc.q { border: 2.5px dashed #000; }
+  #printArea .pgraph, #printArea .match, #printArea .shapemix, #printArea .tensones, #printArea .scatter { background: #fff; border: 1px solid #999; }
+  #printArea .pg-stack { border-bottom-color: #000; }
+  #printArea .lu { background: #fff; border: 1px solid #999; }
+  #printArea .lu-end, #printArea .ldots .lf { color: #000; }
+  #printArea .bf { background: #fff; border: 1px solid #999; }
+  #printArea .cherry .ct, #printArea .saku .ct { fill: #fff; }
+  #printArea .saku .st { fill: #000; }
+  #printArea .cherry .cc.q, #printArea .saku .cc.q { fill: #fff; stroke: #000; }
+  #printArea .cherry .cc.q + text tspan, #printArea .saku .cc.q + text tspan { fill: #000; }
+  #printArea .flag { display: none; }
+}
+
+@media print {
+  .pgrid { column-count: 2; column-gap: 8mm; }
+  #printArea { font-size: 13pt; }
+  .pq { break-inside: avoid; display: flex; }
+  .peq { font-size: 20pt; }
+  .pvis { max-width: 100%; overflow: hidden; }
+  .pvis .tapes, .pvis .numline, .pvis .scatter { max-width: 85mm; height: auto; }
+  .pvis .lineup .lu { width: 34px; height: 44px; }
+  .pvis .tensones .bd svg { width: 15px; height: 44px; } .pvis .tensones .on svg { height: 44px; }
+}
