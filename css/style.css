@@ -415,3 +415,40 @@ ruby rt { font-size: 0.5em; font-weight: 700; opacity: .9; }
 
 /* わかちがきの すきまで だけ 改行する */
 .qtext, .unit-goal, .hint-box, .level-name, .clear-sub, .unlock-note, .modal p, .choice { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* まき3 */
+.choices.txt4 { grid-template-columns: repeat(2, 1fr); }
+.choices.clocks .pic svg { width: 100px; height: 100px; }
+.pgraph { display: flex; gap: 10px; align-items: flex-end; background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 10px 4px; }
+.pg-col { display: flex; flex-direction: column; align-items: center; }
+.pg-stack { display: flex; flex-direction: column-reverse; justify-content: flex-start; border-bottom: 2px solid #fff; }
+.pg-it svg { width: 24px; height: 24px; display: block; margin-top: 1px; }
+.pg-label { font-size: 12px; margin-top: 2px; }
+.scatter { position: relative; width: 320px; height: 156px; background: rgba(255,255,255,.08); border-radius: 12px; }
+.sc-it { position: absolute; width: 28px; height: 28px; }
+.sc-it svg { width: 28px; height: 28px; }
+.dten { display: flex; flex-direction: column; gap: 6px; }
+.tenframe.small { grid-template-columns: repeat(5, 28px); padding: 4px; }
+.tenframe.small .tf { width: 28px; height: 28px; }
+.tenframe.small .tfd { width: 18px; height: 18px; }
+.numline { width: 340px; height: 76px; }
+.clock { width: 170px; height: 170px; }
+@media (max-height: 760px) { .clock { width: 140px; height: 140px; } }
+.hint-box .pgraph, .hint-box .dten { margin: 0 auto; display: inline-flex; }
+
+/* はみだし たいさく */
+.qarea { justify-content: safe center; }
+.key.go { white-space: nowrap; }
+.hint-box { max-height: 160px; overflow-y: auto; }
+.hint-box .pg-stack { height: auto !important; }
+.hint-box .pg-it svg { width: 16px; height: 16px; }
+.hint-box .pgraph { padding: 4px 6px 2px; gap: 6px; }
+@media (max-height: 760px) {
+  #play.compact .key.go { font-size: 16px; }
+  .clock { width: 118px; height: 118px; }
+  .numline { width: 300px; }
+  .tenframe.small { grid-template-columns: repeat(5, 22px); }
+  .tenframe.small .tf { width: 22px; height: 22px; }
+  .tenframe.small .tfd { width: 14px; height: 14px; }
+  .hint-box { max-height: 120px; }
+}

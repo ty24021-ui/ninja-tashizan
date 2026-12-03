@@ -201,6 +201,137 @@ const U06 = [
   } },
 ];
 
+
+// ---------- 単元7: かずを せいりしよう(えグラフ) ----------
+// 4しゅるいの かずを つくる(いちばん おおい・すくないが 1つに きまるように)
+function graphRows() {
+  const ids = shuffle(ITEM_IDS).slice(0, 4);
+  let ns; do { ns = ids.map(() => ri(1, 8)); } while (new Set(ns).size < 4);
+  return ids.map((id, i) => ({ id, n: ns[i] }));
+}
+const U07 = [
+  { w: 2, f() {
+    const rows = graphRows(), most = Math.random() < .6;
+    const t = rows.reduce((a, b) => (most ? b.n > a.n : b.n < a.n) ? b : a);
+    return choiceP({ text: R(most ? 'いちばん おおいのは どれ?' : 'いちばん すくないのは どれ?'), visual: picGraph(rows), key: 'm' + rows.map(r => r.n).join(),
+      hints: [R(most ? 'いちばん たかく つみあがって いるのは どれかな?' : 'いちばん ひくいのは どれかな?'), R('えの たかさを くらべよう')] },
+      NM(t.id), rows.filter(r => r !== t).map(r => NM(r.id)), 'txt4');
+  } },
+  { w: 2, f() {
+    const rows = graphRows(), t = pick(rows);
+    return inputP({ text: R(`${NM(t.id)}は いくつ?`), visual: picGraph(rows), answer: t.n, suffix: 'こ', key: 'c' + t.id + t.n,
+      hints: [R(`${NM(t.id)}の れつを {下|した}から かぞえよう`), R('ゆびで おさえながら かぞえると まちがえないよ')] });
+  } },
+  { w: 2, f() {
+    const rows = graphRows(); let [a, b] = shuffle(rows); if (a.n < b.n) [a, b] = [b, a];
+    return inputP({ text: R(`${NM(a.id)}は ${NM(b.id)}より いくつ おおい?`), visual: picGraph(rows), answer: a.n - b.n, suffix: 'こ', key: 'd' + a.id + b.id + a.n + b.n,
+      hints: [R(`${NM(b.id)}の たかさに よこせんを ひいて、はみでた ぶんを かぞえよう`), R(`${a.n} − ${b.n} を かんがえよう`)] });
+  } },
+  { w: 1, f() {
+    const rows = graphRows(); const [a, b] = shuffle(rows);
+    return inputP({ text: R(`${NM(a.id)}と ${NM(b.id)}を あわせると いくつ?`), visual: picGraph(rows), answer: a.n + b.n, suffix: 'こ', key: 's' + a.id + b.id + a.n + b.n,
+      hints: [R(`${NM(a.id)}は ${a.n}こ、${NM(b.id)}は ${b.n}こ`), R(`${a.n} + ${b.n} を かんがえよう`)] });
+  } },
+  { w: 2, f() {
+    const rows = graphRows().slice(0, 3), t = pick(rows);
+    return inputP({ text: R(`ばらばらだね。${NM(t.id)}は いくつ あるかな?`), visual: scatter(rows), answer: t.n, suffix: 'こ', key: 'x' + t.id + t.n,
+      hints: [picGraph(rows) + R('<div>しゅるいごとに ならべると わかりやすいね</div>'), R(`${NM(t.id)}だけ ゆびで おさえて かぞえよう`)] });
+  } },
+];
+
+// ---------- 単元8: 20までの かず ----------
+const U08 = [
+  { w: 2, f() {
+    const n = ri(11, 20);
+    return inputP({ text: R('●は いくつ?'), visual: doubleTen(n), answer: n, key: 'f' + n,
+      hints: [R('{上|うえ}の はこは ぜんぶで 10こ だよ'), R(`10と ${n - 10}で いくつ?`)] });
+  } },
+  { w: 2, f() {
+    const n = ri(11, 19), r = Math.random() < .5;
+    return r
+      ? inputP({ text: R(`10と ${n - 10}で いくつ?`), visual: doubleTen(n), answer: n, key: 'a' + n, hints: [R('10の まとまり 1つと バラが いくつかな'), R(`じゅう と ${n - 10} で …`)] })
+      : inputP({ text: R(`${n}は 10と いくつ?`), answer: n - 10, key: 'b' + n, hints: [doubleTen(n), R(`${n}の {右|みぎ}がわの すうじを みてみよう`)] });
+  } },
+  { w: 2, f() {
+    const v = ri(1, 19);
+    return inputP({ text: R('↓の めもりの かずは いくつ?'), visual: numberLine(0, 20, v), answer: v, key: 'l' + v,
+      hints: [R('ながい めもりは 0、5、10、15、20 だよ'), R('ちかくの ながい めもりから 1つずつ かぞえよう')] });
+  } },
+  { w: 2, f() {
+    const step = pick([1, 1, 2, 2, 5]), len = 5;
+    const start = step === 5 ? 0 : step === 2 ? pick([0, 2, 4, 6, 8, 10]) : ri(9, 16);
+    const down = step === 1 && Math.random() < .4;
+    const seq = Array.from({ length: len }, (_, i) => down ? start + len - 1 - i : start + step * (i + (step === 5 ? 0 : 0)));
+    const bi = ri(1, len - 1);
+    return inputP({ text: R(step === 1 ? '?に はいる かずは?' : `${step}ずつ ふえて いるよ。?に はいる かずは?`), visual: numBoxes(seq, bi), answer: seq[bi], key: 'q' + seq.join() + bi,
+      hints: [R(step === 1 ? (down ? '1つずつ へって いるよ' : '1つずつ ふえて いるよ') : `${step}とびで かぞえよう`), R(`${seq[bi - 1]}の つぎは?`)] });
+  } },
+  { w: 1, f() {
+    const n = ri(10, 18), d = ri(1, 3), up = Math.random() < .5 || n - d < 10;
+    return inputP({ text: R(up ? `${n}より ${d} {大|おお}きい かずは?` : `${n}より ${d} {小|ちい}さい かずは?`), visual: numberLine(0, 20, n), answer: up ? n + d : n - d, key: 'u' + n + d + up,
+      hints: [R(up ? `かずの せんで ${n}から {右|みぎ}へ ${d}つ すすもう` : `かずの せんで ${n}から {左|ひだり}へ ${d}つ もどろう`), R(up ? `${n} + ${d}` : `${n} − ${d}`)] });
+  } },
+  { w: 1, f() {
+    const a = ri(10, 20); let b; do { b = ri(10, 20); } while (b === a);
+    const big = Math.random() < .6, ok = big ? Math.max(a, b) : Math.min(a, b);
+    return choiceP({ text: R(big ? '{大|おお}きい ほうの かずを えらぼう' : '{小|ちい}さい ほうの かずを えらぼう'), key: `g${a}-${b}${big}`,
+      hints: [R('まず 10の くらいを くらべよう'), R('10の くらいが おなじなら、{右|みぎ}の すうじを くらべよう')] }, String(ok), [String(ok === a ? b : a)], 'big');
+  } },
+  { w: 3, f() {
+    const r = Math.random();
+    if (r < 0.3) { const n = ri(1, 9); return eqP(Math.random() < .5 ? [10, n] : [n, 10], '+', { answer: 10 + n, key: 'p10' + n, hints: [doubleTen(10 + n), R(`10と ${n}で …`)] }); }
+    if (r < 0.6) { const t = ri(11, 17), o = ri(1, 19 - t); return eqP([t, o], '+', { answer: t + o, key: `p${t}+${o}`, hints: [doubleTen(t), R(`バラの ${t - 10} + ${o} を さきに しよう`)] }); }
+    if (r < 0.85) { const t = ri(12, 19), o = ri(1, t - 10); return eqP([t, o], '−', { answer: t - o, key: `m${t}-${o}`, hints: [doubleTen(t), R(`バラの ${t - 10} − ${o} を さきに しよう`)] }); }
+    const t = ri(11, 19); return eqP([t, 10], '−', { answer: t - 10, key: 'm10' + t, hints: [doubleTen(t), R('10の まとまりを とると のこりは?')] });
+  } },
+];
+
+// ---------- 単元9: とけい ----------
+const FUN = (m) => m + ([1, 3, 4, 6, 8, 0].includes(m % 10) ? 'ぷん' : 'ふん');   // 15ふん・20ぷん
+const jiStr = (h, m) => m === 0 ? `${h}じ` : m === 30 ? `${h}じはん` : `${h}じ${FUN(m)}`;
+const nextH = (h) => h % 12 + 1;
+const U09 = [
+  { w: 3, f() {
+    const h = ri(1, 12);
+    return choiceP({ text: R('この とけいは なんじ?'), visual: clockSVG(h, 0), key: 'h' + h,
+      hints: [R('みじかい はり(あお)が さして いる すうじを よもう'), R('ながい はり(あか)が 12の ときは「〇じ」')] },
+      `${h}じ`, [`${h}じはん`, `12じ`].filter(x => x !== `${h}じ`).concat(h === 12 ? [`${nextH(h)}じ`] : []).slice(0, 2), 'txt');
+  } },
+  { w: 3, f() {
+    const h = ri(1, 12);
+    return choiceP({ text: R('この とけいは なんじはん?'), visual: clockSVG(h, 30), key: 'k' + h,
+      hints: [R('ながい はり(あか)が 6の ときは「〇じはん」'), R(`みじかい はりは ${h}と ${nextH(h)}の あいだ。まだ ${nextH(h)}じに なって いないね`)] },
+      `${h}じはん`, [`${nextH(h)}じはん`, `${h}じ`], 'txt');
+  } },
+  { w: 2, f() {
+    const h = ri(1, 12), half = Math.random() < .4, m = half ? 30 : 0;
+    const wr = [jiStr(nextH(h), m), jiStr(h, half ? 0 : 30)];
+    const opts = [h, nextH(h), h].map((x, i) => i === 0 ? clockSVG(h, m) : i === 1 ? clockSVG(nextH(h), m) : clockSVG(h, half ? 0 : 30));
+    return choiceP({ text: R(`「${jiStr(h, m)}」の とけいは どれ?`), key: 'w' + h + m,
+      hints: [R(half ? 'はんは ながい はり(あか)が 6' : 'ちょうどは ながい はり(あか)が 12'), R('みじかい はり(あお)の ばしょも たしかめよう')] },
+      `<div class="pic">${opts[0]}</div>`, [`<div class="pic">${opts[1]}</div>`, `<div class="pic">${opts[2]}</div>`], 'pics clocks');
+  } },
+  { w: 2, f() {
+    const h = ri(1, 12), m = pick([5, 10, 15, 20, 25, 35, 40, 45, 50, 55]);
+    return inputP({ text: R(`${h}じ なんぷん?`), visual: clockSVG(h, m), answer: m, suffix: 'ふん(ぷん)', key: 'n' + h + m,
+      hints: [R('ながい はり(あか)は 1の ところで 5ふん、2で 10ぷん…'), R(`5、10、15…と 5とびで かぞえよう`)] });
+  } },
+  { w: 2, f() {
+    const h = ri(1, 11), m = pick([5, 10, 15, 20, 25, 35, 40, 45, 50, 55]);
+    const ok = jiStr(h, m), w1 = jiStr(h, m / 5), w2 = jiStr(nextH(h), m);
+    return choiceP({ text: R('この とけいは なんじ なんぷん?'), visual: clockSVG(h, m), key: 'p' + h + m,
+      hints: [R('みじかい はり(あお)で「なんじ」、ながい はり(あか)で「なんぷん」'), R(`ながい はりが さす すうじ × 5 が なんぷん だよ`)] },
+      ok, [w1, w2], 'txt');
+  } },
+  { w: 1, f() {
+    const h = ri(1, 11), m = pick([3, 8, 12, 17, 23, 28, 33, 38, 41, 47, 52, 56]);
+    const ok = jiStr(h, m), w1 = jiStr(h, m + (m % 5 < 3 ? 2 : -2)), w2 = jiStr(nextH(h), m);
+    return choiceP({ text: R('この とけいは なんじ なんぷん?(むずかしいよ)'), visual: clockSVG(h, m), key: 'q' + h + m,
+      hints: [R('ちかくの 5とびの めもりを みつけよう'), R('そこから ちいさい めもりを 1つずつ かぞえよう')] },
+      ok, [w1, w2], 'txt');
+  } },
+];
+
 // ---------- 単元の いちらん(15こ。built=false は じゅんびちゅう) ----------
 const UNITS = [
   { id: 'u01', name: 'なかまづくりと 10までの かず', goal: 'かずを かぞえたり、どちらが おおいか くらべたり しよう', enemies: ['koni_red', 'koni_blue', 'koni_yellow', 'koni_green'], gens: U01 },
@@ -209,7 +340,9 @@ const UNITS = [
   { id: 'u04', name: 'いろいろな かたち', goal: 'はこ・つつ・たまの かたちを みわけよう', enemies: ['nurikabe', 'aooni', 'midorioni'], gens: U04 },
   { id: 'u05', name: 'たしざん(1)', goal: '「あわせて」「ふえると」の たしざんを しよう', enemies: ['akaoni', 'kappa', 'karakasa'], gens: U05 },
   { id: 'u06', name: 'ひきざん(1)', goal: '「のこりは」「ちがいは」の ひきざんを しよう', enemies: ['aooni', 'nekomata', 'nopperabou'], gens: U06 },
-  { id: 'u07', name: 'かずを せいりしよう' }, { id: 'u08', name: '20までの かず' }, { id: 'u09', name: 'とけい' },
+  { id: 'u07', name: 'かずを せいりしよう', goal: 'えグラフを よんで、おおい・すくないを くらべよう', enemies: ['yukionna', 'kappa', 'chouchin'], gens: U07 },
+  { id: 'u08', name: '20までの かず', goal: '「10と いくつ」で 20までの かずを かんがえよう', enemies: ['nekomata', 'aooni', 'hitotsume_kozou'], gens: U08 },
+  { id: 'u09', name: 'とけい', goal: 'なんじ・なんじはん・なんじ なんぷんを よもう', enemies: ['nurarihyon', 'nopperabou', 'yukionna'], gens: U09 },
   { id: 'u10', name: '3つの かずの けいさん' }, { id: 'u11', name: 'くりあがりの ある たしざん' }, { id: 'u12', name: 'くりさがりの ある ひきざん' },
   { id: 'u13', name: '{大|おお}きさくらべ' }, { id: 'u14', name: 'かたちづくり' }, { id: 'u15', name: '100までの かず' },
 ];

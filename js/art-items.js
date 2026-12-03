@@ -74,7 +74,7 @@ function tenFrame(filled, opt = {}) {
     if (i >= total) { h += '<div class="tf off"></div>'; continue; }
     h += `<div class="tf">${i < filled ? `<div class="tfd${i >= colorB ? ' b' : ''}"></div>` : ''}</div>`;
   }
-  return `<div class="tenframe">${h}</div>`;
+  return `<div class="tenframe${opt.small ? ' small' : ''}">${h}</div>`;
 }
 // さくらんぼの図(top が上、left・right が下)。null は ?
 function cherry(top, left, right) {
@@ -179,3 +179,61 @@ const FLATS = {
 };
 const KIND_NAME = { box: 'はこの かたち', cylinder: 'つつの かたち', sphere: 'たまの かたち' };
 const FLAT_NAME = { circle: 'まる', triangle: 'さんかく', square: 'しかく', rect: 'しかく' };
+
+// ===== まき3: えグラフ・ばらばらの え・かずのせん・とけい =====
+// えグラフ: rows=[{id, n}](したから つみあげる)
+function picGraph(rows) {
+  const max = Math.max(...rows.map(r => r.n), 1);
+  return `<div class="pgraph">${rows.map(r => {
+    let ic = '';
+    for (let i = 0; i < r.n; i++) ic += `<div class="pg-it">${icon(r.id)}</div>`;
+    return `<div class="pg-col"><div class="pg-stack" style="height:${max * 25}px">${ic}</div><div class="pg-label">${ITEMS[r.id].name}</div></div>`;
+  }).join('')}</div>`;
+}
+// ばらばらに ちらばった え(せいりする まえ)
+function scatter(rows) {
+  const cells = shuffle(Array.from({ length: 45 }, (_, i) => i));   // 9よこ × 5たて の ばしょ
+  let k = 0, h = '';
+  for (const r of rows) for (let i = 0; i < r.n; i++) {
+    const c = cells[k++], x = (c % 9) * 34 + ri(0, 6), y = Math.floor(c / 9) * 30 + ri(0, 4);
+    h += `<div class="sc-it" style="left:${x}px;top:${y}px;transform:rotate(${ri(-20, 20)}deg)">${icon(r.id)}</div>`;
+  }
+  return `<div class="scatter">${h}</div>`;
+}
+// 10マスの はこ 2つ(11〜20 を あらわす)
+function doubleTen(n) {
+  return `<div class="dten">${tenFrame(Math.min(n, 10), { small: true })}${tenFrame(Math.max(0, n - 10), { small: true })}</div>`;
+}
+// かずの せん(min〜max)。mark の めもりに ↓
+function numberLine(min, max, mark) {
+  const W = 340, x0 = 14, step = (W - 2 * x0) / (max - min);
+  let t = '';
+  for (let v = min; v <= max; v++) {
+    const x = x0 + (v - min) * step, big = v % 5 === 0;
+    t += `<line x1="${x}" y1="${big ? 30 : 36}" x2="${x}" y2="50" stroke="#fff" stroke-width="${big ? 2.5 : 1.5}"/>`;
+    if (big) t += `<text x="${x}" y="70" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">${v}</text>`;
+  }
+  const mx = x0 + (mark - min) * step;
+  return `<svg class="numline" viewBox="0 0 ${W} 76" xmlns="http://www.w3.org/2000/svg">
+    <line x1="${x0 - 6}" y1="50" x2="${W - x0 + 6}" y2="50" stroke="#fff" stroke-width="3"/>${t}
+    <path d="M${mx} 26 l-7 -12 h14z" fill="#ffcc33"/></svg>`;
+}
+// とけい(h じ m ふん)
+function clockSVG(h, m) {
+  let ticks = '';
+  for (let i = 0; i < 60; i++) {
+    const a = i * 6 * Math.PI / 180, big = i % 5 === 0, r1 = big ? 80 : 84;
+    ticks += `<line x1="${100 + r1 * Math.sin(a)}" y1="${100 - r1 * Math.cos(a)}" x2="${100 + 89 * Math.sin(a)}" y2="${100 - 89 * Math.cos(a)}" stroke="#333" stroke-width="${big ? 2.6 : 1.2}"/>`;
+  }
+  let nums = '';
+  for (let i = 1; i <= 12; i++) {
+    const a = i * 30 * Math.PI / 180;
+    nums += `<text x="${100 + 67 * Math.sin(a)}" y="${100 - 67 * Math.cos(a) + 7}" font-size="20" font-weight="800" fill="#222" text-anchor="middle">${i}</text>`;
+  }
+  const ha = ((h % 12) + m / 60) * 30, ma = m * 6;
+  return `<svg class="clock" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="100" r="96" fill="#8a5a2a"/><circle cx="100" cy="100" r="90" fill="#fffdf5"/>${ticks}${nums}
+    <line x1="100" y1="100" x2="100" y2="48" stroke="#1d2a5a" stroke-width="9" stroke-linecap="round" transform="rotate(${ha} 100 100)"/>
+    <line x1="100" y1="100" x2="100" y2="20" stroke="#c62828" stroke-width="5" stroke-linecap="round" transform="rotate(${ma} 100 100)"/>
+    <circle cx="100" cy="100" r="7" fill="#333"/></svg>`;
+}
