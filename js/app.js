@@ -222,7 +222,7 @@
 
   // ===== たたかい(ステージ) =====
   // plan: でてくる てきの じゅんばん [{id, hp}]
-  const st = { cfg: null, plan: [], ei: 0, hp: 0, probs: [], qi: 0, hintLeft: 2, hintStep: 0, input: '', sel: new Set(), busy: false, miss: 0, results: [], tried: false };
+  const st = { step: 0, cfg: null, plan: [], ei: 0, hp: 0, probs: [], qi: 0, hintLeft: 2, hintStep: 0, input: '', sel: new Set(), busy: false, miss: 0, results: [], tried: false };
 
   function pickEnemies(pool, n) {
     const out = [];
@@ -249,7 +249,7 @@
       label = `${l.omake ? 'おまけ' : 'どうじょう'} ${l.name}`;
     }
     const total = st.plan.reduce((s, p) => s + p.hp, 0);
-    st.probs = makeProblems(gens, total);
+    st.probs = makeProblems(cfg.mode === 'test' || cfg.mode === 'boss' ? gens.filter(g => !g.train) : gens, total);
     st.hintLeft = cfg.mode === 'test' ? 0 : 2;
     $('lvLabel').innerHTML = label;
     setBg(bg);
@@ -257,7 +257,8 @@
     nextQuestion(true);
   }
   const cur = () => st.plan[st.ei];
-  const P = () => st.probs[st.qi];
+  // ステップ問題(1歩ずつ こたえる)は、いまの ステップの ないようを かさねて かえす
+  const P = () => { const p = st.probs[st.qi]; return p.steps ? Object.assign({}, p, p.steps[st.step]) : p; };
 
   function renderProgress() {
     $('progress').innerHTML = st.plan.map((e, i) => {
@@ -283,7 +284,7 @@
   }
 
   function nextQuestion(newEnemy) {
-    st.input = ''; st.sel = new Set(); st.busy = false; st.hintStep = 0; st.tried = false;
+    st.input = ''; st.sel = new Set(); st.busy = false; st.hintStep = 0; st.tried = false; st.step = 0;
     renderProblem();
     renderProgress();
     renderHint();
@@ -311,7 +312,8 @@
     const play = $('play');
     play.classList.toggle('compact', !!(p.text || p.visual));
     $('message').textContent = ''; $('message').className = 'message';
-    $('qText').innerHTML = p.text || '';
+    const base = st.probs[st.qi];
+    $('qText').innerHTML = (base.steps ? `<span class="stepb">${st.step + 1} / ${base.steps.length}</span> ` : '') + (p.text || '');
     $('qVisual').innerHTML = p.visual || '';
     let eqH = '', ansH = '';
     if (p.eq) {
@@ -414,6 +416,16 @@
 
   function judge(ok, tapped) {
     const box = $('answerBox');
+    const base = st.probs[st.qi];
+    if (ok && base.steps && st.step < base.steps.length - 1) {
+      st.busy = true;
+      if (box) box.classList.add('right');
+      $('message').textContent = pick(['いいね! つぎ!', 'そのちょうし!', 'あってる! つぎへ']);
+      $('message').className = 'message good';
+      tone(880, 0.1, 'triangle', 0.2); tone(1175, 0.15, 'triangle', 0.2, 0.08);
+      setTimeout(() => { st.step++; st.input = ''; st.busy = false; st.hintStep = 0; renderProblem(); renderHint(); }, 900);
+      return;
+    }
     if (ok) {
       st.busy = true;
       if (box) box.classList.add('right');

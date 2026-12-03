@@ -452,3 +452,22 @@ ruby rt { font-size: 0.5em; font-weight: 700; opacity: .9; }
   .tenframe.small .tfd { width: 14px; height: 14px; }
   .hint-box { max-height: 120px; }
 }
+
+/* まき4 */
+.saku { width: 200px; height: 136px; }
+.saku .st { fill: #fff; font-size: 40px; font-weight: 800; text-anchor: middle; }
+.saku .st.op { fill: var(--gold); }
+.saku .cc { fill: #e8344a; stroke: #7a0e1a; stroke-width: 3; }
+.saku .cc.q { fill: #3a2a6a; stroke: var(--gold); stroke-dasharray: 5 4; }
+.saku .ct { fill: #fff; font-size: 24px; font-weight: 800; text-anchor: middle; }
+.stepb { display: inline-block; background: var(--accent2); color: #10302a; border-radius: 8px; padding: 0 8px; font-size: 14px; line-height: 1.6; vertical-align: middle; }
+.busflow { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.bf { background: rgba(255,255,255,.12); border-radius: 10px; padding: 4px 8px; font-size: 14px; text-align: center; line-height: 1.6; }
+.bf svg { width: 56px; height: 36px; display: block; margin: 0 auto; }
+.bf b { display: block; font-size: 18px; }
+.bf.on { background: rgba(74,208,168,.3); } .bf.off { background: rgba(255,107,74,.3); }
+.busflow .arr { color: var(--gold); font-size: 20px; }
+@media (max-height: 760px) { .saku { width: 160px; height: 109px; } }
+
+.tfd.x { opacity: .3; position: relative; }
+.tfd.x::after { content: '×'; position: absolute; inset: -6px; color: #c62828; font-size: 26px; font-weight: 900; display: grid; place-items: center; opacity: 1; }

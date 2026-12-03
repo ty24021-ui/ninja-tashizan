@@ -332,6 +332,112 @@ const U09 = [
   } },
 ];
 
+
+// ---------- 単元10: 3つの かずの けいさん ----------
+// 1かいずつの けいさんが くりあがり・くりさがり なしで できるか
+function easyStep(x, op, y) {
+  if (op === '+') { const r = x + y; return r <= 10 || (x >= 10 && (x % 10) + y <= 9); }
+  const r = x - y; return r >= 0 && (x <= 10 || y <= x % 10 || y === x);
+}
+function three() {
+  for (;;) {
+    const ops = pick([['+', '+'], ['+', '+'], ['−', '−'], ['+', '−'], ['−', '+']]);
+    const n = [ri(1, 18), ri(1, 9), ri(1, 9)];
+    if (Math.random() < .4) { if (ops[0] === '+') n[1] = 10 - (n[0] % 10 || 10); else if (n[0] > 10) n[1] = n[0] % 10; }
+    if (n[1] < 1) continue;
+    const r1 = ops[0] === '+' ? n[0] + n[1] : n[0] - n[1];
+    const r2 = ops[1] === '+' ? r1 + n[2] : r1 - n[2];
+    if (r1 > 20 || r2 > 20 || r2 < 0 || !easyStep(n[0], ops[0], n[1]) || !easyStep(r1, ops[1], n[2])) continue;
+    return { n, ops, r1, r2 };
+  }
+}
+const U10 = [
+  { w: 4, f() {
+    const { n, ops, r1, r2 } = three();
+    return inputP({ eq: [String(n[0]), ops[0], String(n[1]), ops[1], String(n[2]), '=', '?'], answer: r2, key: 'e' + n.join(ops.join('')),
+      hints: [R('まず {左|ひだり}の 2つを けいさん しよう'), R(`${n[0]} ${ops[0]} ${n[1]} = ${r1}。つぎは ${r1} ${ops[1]} ${n[2]}`)] });
+  } },
+  { w: 3, f() {
+    let s0, a, b, k1, k2, r1, r2;
+    do {
+      s0 = ri(2, 9); k1 = pick([1, -1]); k2 = pick([1, -1]); a = ri(1, 6); b = ri(1, 6);
+      r1 = s0 + k1 * a; r2 = r1 + k2 * b;
+    } while (r1 < 0 || r2 < 0 || r1 > 10 || r2 > 10);
+    const w = (k, x) => k > 0 ? `${x}{人|にん} のって` : `${x}{人|にん} おりて`;
+    return inputP({ text: R(`バスに ${s0}{人|にん} のって いるよ。${w(k1, a)}、つぎに ${w(k2, b).replace(/て$/, 'たよ')}。いま なんにん?`),
+      visual: busFlow(s0, [[k1, a], [k2, b]]), answer: r2, suffix: R('{人|にん}'), key: `b${s0}${k1}${a}${k2}${b}`,
+      hints: [R(`しきは ${s0} ${k1 > 0 ? '+' : '−'} ${a} ${k2 > 0 ? '+' : '−'} ${b}`), R(`まず ${s0} ${k1 > 0 ? '+' : '−'} ${a} = ${r1}`)] });
+  } },
+  { w: 2, f() {
+    let s0, a, b, r1, r2; const kind = pick(['−+', '++', '−−']);
+    do { s0 = ri(4, 9); a = ri(1, 4); b = ri(1, 4);
+      r1 = kind[0] === '+' ? s0 + a : s0 - a; r2 = kind[1] === '+' ? r1 + b : r1 - b; } while (r1 < 0 || r2 < 0 || r1 > 10 || r2 > 10);
+    const ok = `${s0} ${kind[0]} ${a} ${kind[1]} ${b}`;
+    const all = ['+ +', '− −', '− +', '+ −'].map(k => `${s0} ${k[0]} ${a} ${k[2]} ${b}`).filter(x => x !== ok);
+    const w = (c, x) => c === '+' ? `${x}{人|にん} のって` : `${x}{人|にん} おりて`;
+    return choiceP({ text: R(`バスに ${s0}{人|にん}。${w(kind[0], a)}、${w(kind[1], b).replace(/て$/, 'たよ')}。<br>しきは どれ?`), key: 'w' + ok,
+      hints: [R('のると ふえる(+)、おりると へる(−)'), R('おはなしの じゅんばんに しきを つくろう')] }, ok, shuffle(all).slice(0, 2), 'eqs');
+  } },
+];
+
+// ---------- 単元11: くりあがりの ある たしざん ----------
+function carryPair() { let a, b; do { a = ri(2, 9); b = ri(2, 9); } while (a + b <= 10); return [a, b]; }
+const U11 = [
+  { w: 3, f() {
+    const [a, b] = carryPair(), k = 10 - a, r = b - k;
+    return eqP([a, b], '+', { answer: a + b, key: `c${a}+${b}`,
+      hints: [sakuSVG(a, '+', b, 1, k, r) + R(`<div>${a}は あと ${k}で 10。${b}を ${k}と ${r}に わけよう</div>`), R(`${a}と ${k}で 10。10と ${r}で …`)] });
+  } },
+  { w: 3, train: true, f() {   // さくらんぼを 1ぽずつ(しゅぎょう だけ)
+    const a = ri(6, 9), b = ri(11 - a, 9), k = 10 - a, r = b - k;
+    return { type: 'input', key: `s${a}+${b}`, answer: a + b, hints: [tenFrame(a) + R('<div>あいている マスが 10に たりない かず</div>'), R(`${a} + ${k} = 10 だね`)],
+      steps: [
+        { type: 'input', text: R(`${a} + ${b}を さくらんぼで けいさん しよう。<br>${a}は あと いくつで 10?`), visual: tenFrame(a), answer: k, suffix: '' },
+        { type: 'input', text: R(`${b}を ${k}と いくつに わける?`), visual: sakuSVG(a, '+', b, 1, k, null), answer: r,
+          hints: [R(`${b}から ${k}を とると のこりは?`), R(`${k}と ? で ${b}`)] },
+        { type: 'input', text: R(`${a}と ${k}で 10。10と ${r}で いくつ?`), visual: sakuSVG(a, '+', b, 1, k, r), eq: [String(a), '+', String(b), '=', '?'], answer: a + b,
+          hints: [R(`10と ${r}で …`), R('じゅう と いくつ かな?')] },
+      ] };
+  } },
+  { w: 2, f() {
+    const [a, b] = carryPair(), A = pick(ITEM_IDS), story = Math.random() < .5;
+    return inputP({ text: R(story ? `${NM(A)}が ${a}こ あるよ。${b}こ もらうと、ぜんぶで いくつ?` : `${NM(A)}が ${a}こと ${b}こ。あわせて いくつ?`),
+      answer: a + b, suffix: 'こ', key: `w${a}+${b}`,
+      hints: [R(`しきは ${a} + ${b}`), sakuSVG(a, '+', b, 1, 10 - a, b - (10 - a))] });
+  } },
+];
+
+// ---------- 単元12: くりさがりの ある ひきざん ----------
+function borrowPair() { let t, b; do { t = ri(11, 18); b = ri(2, 9); } while ((t % 10) >= b); return [t, b]; }
+const U12 = [
+  { w: 3, f() {
+    const [t, b] = borrowPair(), o = t - 10;
+    return eqP([t, b], '−', { answer: t - b, key: `c${t}-${b}`,
+      hints: [sakuSVG(t, '−', b, 0, 10, o) + R(`<div>${t}を 10と ${o}に わけて、10から ${b}を ひこう</div>`), R(`10 − ${b} = ${10 - b}。${10 - b}と ${o}で …`)] });
+  } },
+  { w: 3, train: true, f() {
+    const [t, b] = borrowPair(), o = t - 10, d = 10 - b;
+    return { type: 'input', key: `s${t}-${b}`, answer: t - b, hints: [R(`${o}から ${b}は ひけないね。だから 10から ひくよ`), R(`${t}の {右|みぎ}の すうじを みてみよう`)],
+      steps: [
+        { type: 'input', text: R(`${t} − ${b}を さくらんぼで けいさん しよう。<br>${t}を 10と いくつに わける?`), visual: sakuSVG(t, '−', b, 0, 10, null), answer: o },
+        { type: 'input', text: R(`10から ${b}を ひくと?`), visual: sakuSVG(t, '−', b, 0, 10, o), eq: ['10', '−', String(b), '=', '?'], answer: d,
+          hints: [tenFrame(10, { cross: b }) + R(`<div>10の マスから ${b}こ とると のこりは?</div>`), R(`${b}と ? で 10`)] },
+        { type: 'input', text: R(`のこった ${d}と、わけた ${o}を あわせると?`), visual: sakuSVG(t, '−', b, 0, 10, o), eq: [String(t), '−', String(b), '=', '?'], answer: t - b,
+          hints: [R(`${d} + ${o} を かんがえよう`), R(`${d}の つぎから ${o}こ かぞえよう`)] },
+      ] };
+  } },
+  { w: 2, f() {
+    const [t, b] = borrowPair(), A = pick(ITEM_IDS);
+    return inputP({ text: R(`${NM(A)}が ${t}こ あるよ。${b}こ ${ITEMS[A].verb}、のこりは いくつ?`), answer: t - b, suffix: 'こ', key: `n${t}-${b}`,
+      hints: [R(`しきは ${t} − ${b}`), sakuSVG(t, '−', b, 0, 10, t - 10)] });
+  } },
+  { w: 1, f() {
+    const [t, b] = borrowPair(); const [A, B] = twoItems();
+    return inputP({ text: R(`${NM(A)}が ${t}こ、${NM(B)}が ${b}こ あるよ。ちがいは いくつ?`), answer: t - b, suffix: 'こ', key: `d${t}-${b}`,
+      hints: [R(`「ちがい」は ひきざん。しきは ${t} − ${b}`), sakuSVG(t, '−', b, 0, 10, t - 10)] });
+  } },
+];
+
 // ---------- 単元の いちらん(15こ。built=false は じゅんびちゅう) ----------
 const UNITS = [
   { id: 'u01', name: 'なかまづくりと 10までの かず', goal: 'かずを かぞえたり、どちらが おおいか くらべたり しよう', enemies: ['koni_red', 'koni_blue', 'koni_yellow', 'koni_green'], gens: U01 },
@@ -343,7 +449,9 @@ const UNITS = [
   { id: 'u07', name: 'かずを せいりしよう', goal: 'えグラフを よんで、おおい・すくないを くらべよう', enemies: ['yukionna', 'kappa', 'chouchin'], gens: U07 },
   { id: 'u08', name: '20までの かず', goal: '「10と いくつ」で 20までの かずを かんがえよう', enemies: ['nekomata', 'aooni', 'hitotsume_kozou'], gens: U08 },
   { id: 'u09', name: 'とけい', goal: 'なんじ・なんじはん・なんじ なんぷんを よもう', enemies: ['nurarihyon', 'nopperabou', 'yukionna'], gens: U09 },
-  { id: 'u10', name: '3つの かずの けいさん' }, { id: 'u11', name: 'くりあがりの ある たしざん' }, { id: 'u12', name: 'くりさがりの ある ひきざん' },
+  { id: 'u10', name: '3つの かずの けいさん', goal: '{左|ひだり}から じゅんに けいさん しよう', enemies: ['rokurokubi', 'chouchin', 'nopperabou'], gens: U10 },
+  { id: 'u11', name: 'くりあがりの ある たしざん', goal: 'さくらんぼで 10を つくって けいさん しよう', enemies: ['kurooni', 'murasakioni', 'hitotsume'], gens: U11 },
+  { id: 'u12', name: 'くりさがりの ある ひきざん', goal: '10から ひいて、のこりと あわせよう', enemies: ['nurarihyon', 'nekomata', 'kinoni'], gens: U12 },
   { id: 'u13', name: '{大|おお}きさくらべ' }, { id: 'u14', name: 'かたちづくり' }, { id: 'u15', name: '100までの かず' },
 ];
 UNITS.forEach((u, i) => { u.no = i + 1; u.built = !!u.gens; });

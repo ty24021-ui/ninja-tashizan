@@ -72,7 +72,7 @@ function tenFrame(filled, opt = {}) {
   let h = '';
   for (let i = 0; i < 10; i++) {
     if (i >= total) { h += '<div class="tf off"></div>'; continue; }
-    h += `<div class="tf">${i < filled ? `<div class="tfd${i >= colorB ? ' b' : ''}"></div>` : ''}</div>`;
+    h += `<div class="tf">${i < filled ? `<div class="tfd${i >= colorB ? ' b' : ''}${opt.cross && i >= filled - opt.cross ? ' x' : ''}"></div>` : ''}</div>`;
   }
   return `<div class="tenframe${opt.small ? ' small' : ''}">${h}</div>`;
 }
@@ -236,4 +236,25 @@ function clockSVG(h, m) {
     <line x1="100" y1="100" x2="100" y2="48" stroke="#1d2a5a" stroke-width="9" stroke-linecap="round" transform="rotate(${ha} 100 100)"/>
     <line x1="100" y1="100" x2="100" y2="20" stroke="#c62828" stroke-width="5" stroke-linecap="round" transform="rotate(${ma} 100 100)"/>
     <circle cx="100" cy="100" r="7" fill="#333"/></svg>`;
+}
+
+// ===== まき4: さくらんぼけいさんの ず・バス =====
+// a op b の しきの した(under=0 は a、1 は b)に さくらんぼ。left/right が null なら ?
+function sakuSVG(a, op, b, under, left, right) {
+  const x = under === 0 ? 50 : 150;
+  const v = (n) => n === null ? '<tspan fill="#ffcc33">?</tspan>' : n;
+  const c = (n) => n === null ? 'q' : '';
+  return `<svg class="saku" viewBox="0 0 200 136" xmlns="http://www.w3.org/2000/svg">
+    <text x="50" y="42" class="st">${a}</text><text x="100" y="42" class="st op">${op}</text><text x="150" y="42" class="st">${b}</text>
+    <path d="M${x} 52 L${x - 26} 92 M${x} 52 L${x + 26} 92" stroke="#8ad06a" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="${x - 26}" cy="108" r="20" class="cc ${c(left)}"/><text x="${x - 26}" y="117" class="ct">${v(left)}</text>
+    <circle cx="${x + 26}" cy="108" r="20" class="cc ${c(right)}"/><text x="${x + 26}" y="117" class="ct">${v(right)}</text></svg>`;
+}
+const BUS_SVG = `<svg viewBox="0 0 64 40" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="4" width="60" height="28" rx="6" fill="#f4b400" stroke="#6a4a00" stroke-width="2"/>
+  <rect x="8" y="9" width="10" height="9" rx="2" fill="#bfe8ff"/><rect x="21" y="9" width="10" height="9" rx="2" fill="#bfe8ff"/><rect x="34" y="9" width="10" height="9" rx="2" fill="#bfe8ff"/><rect x="48" y="9" width="9" height="18" rx="2" fill="#8ab4dc"/>
+  <circle cx="16" cy="33" r="5" fill="#333"/><circle cx="48" cy="33" r="5" fill="#333"/></svg>`;
+// バスの のりおり: steps=[[+/−, かず], ...]
+function busFlow(start, steps) {
+  return `<div class="busflow"><div class="bf">${BUS_SVG}<b>${start}${R('{人|にん}')}</b></div>${steps.map(([s, n]) =>
+    `<span class="arr">→</span><div class="bf ${s > 0 ? 'on' : 'off'}">${s > 0 ? 'のる' : 'おりる'}<b>${n}${R('{人|にん}')}</b></div>`).join('')}</div>`;
 }
