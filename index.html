@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body class="bg0">
 
@@ -200,6 +200,8 @@
       <div class="sbtn-row"><button class="sbtn" id="copyBtn">コードをコピー</button><button class="sbtn" id="fileSaveBtn">ファイルに保存</button></div>
       <div class="result" id="copyResult"></div>
       <textarea class="code" id="importCode" placeholder="ここに引き継ぎコードを貼り付け"></textarea>
+      <p class="note">読み込み方: 「あわせる」は2台の記録を合体させます(巻物・合格は進んでいるほう、ずかんや回数は大きいほう)。「置きかえる」は今の記録を消して読み込みます。</p>
+      <div class="seg-row" id="importMode"><button data-m="merge" class="on">あわせる(おすすめ)</button><button data-m="replace">置きかえる</button></div>
       <div class="sbtn-row"><button class="sbtn" id="importBtn">コードを読み込む</button><label class="sbtn gray fl">ファイルから読み込む<input type="file" id="fileLoad" accept=".txt,text/plain" hidden></label></div>
       <div class="result" id="importResult"></div>
     </div>
@@ -222,11 +224,11 @@
 </div>
 
 <!-- プログラム(読みこむ じゅんばんが だいじ) -->
-<script src="js/util.js?v=9"></script>
-<script src="js/art-oni.js?v=9"></script>
-<script src="js/art-yokai.js?v=9"></script>
-<script src="js/art-items.js?v=9"></script>
-<script src="js/units.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/util.js?v=10"></script>
+<script src="js/art-oni.js?v=10"></script>
+<script src="js/art-yokai.js?v=10"></script>
+<script src="js/art-items.js?v=10"></script>
+<script src="js/units.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
 </body>
 </html>

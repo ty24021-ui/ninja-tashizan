@@ -3,12 +3,12 @@
 //   いちど ひらいた ファイルを スマホに ほぞんして、ネットが なくても うごくように する。
 //   アプリを なおしたら VERSION を かえる(かえないと 古い ファイルの まま に なる)。
 // =====================================================================
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE = 'ninja-sansu-' + VERSION;
 const FILES = [
   './', './index.html', './manifest.webmanifest',
-  './css/style.css?v=9',
-  './js/util.js?v=9', './js/art-oni.js?v=9', './js/art-yokai.js?v=9', './js/art-items.js?v=9', './js/units.js?v=9', './js/app.js?v=9',
+  './css/style.css?v=10',
+  './js/util.js?v=10', './js/art-oni.js?v=10', './js/art-yokai.js?v=10', './js/art-items.js?v=10', './js/units.js?v=10', './js/app.js?v=10',
   './icons/icon-192.png', './icons/icon-512.png',
 ];
 self.addEventListener('install', (e) => {

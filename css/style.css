@@ -596,3 +596,5 @@ ruby rt { font-size: 0.5em; font-weight: 700; opacity: .9; }
 .cal-info .cl svg { width: 18px; height: 18px; }
 .sbtn.fl { display: inline-flex; align-items: center; }
 #protectInfo b.ok { color: var(--accent2); } #protectInfo b.ng { color: #ffb4a3; }
+
+#importMode button { font-size: 15px; }

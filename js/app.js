@@ -853,14 +853,39 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(() => done(true), fallback);
     else fallback();
   });
+  // ----- 2だいの きろくを あわせる -----
+  //   すすみ(巻物・合格・ボス)は すすんでいる ほう、かず(ずかん・クリア回数・1日の回数)は 大きい ほう。
+  //   なんども あわせても かずが ふえすぎない ように「たし算」ではなく「大きい ほう」に している。
+  //   音・1日の目安などの せっていは この たんまつの ものを のこす。
+  function mergeSaves(a, b) {
+    const s = normalize(JSON.parse(JSON.stringify(a)));
+    const max = (x, y) => Math.max(x || 0, y || 0);
+    for (const [k, r] of Object.entries(b.u)) { const x = s.u[k] || { s: 0, p: false }; s.u[k] = { s: max(x.s, r.s), p: x.p || r.p }; }
+    for (const k of Object.keys(b.b)) s.b[k] = true;
+    for (const [k, n] of Object.entries(b.L)) s.L[k] = max(s.L[k], n);
+    for (const [k, n] of Object.entries(b.z)) s.z[k] = max(s.z[k], n);
+    for (const [k, n] of Object.entries(b.d)) s.d[k] = max(s.d[k], n);
+    for (const [k, r] of Object.entries(b.s)) if (!s.s[k] || r[0] > s.s[k][0]) s.s[k] = r.slice();
+    s.c = max(s.c, b.c); s.ul = max(s.ul, b.ul);
+    if (b.bk > s.bk) s.bk = b.bk;
+    return s;
+  }
+  let importMode = 'merge';
+  $('importMode').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    importMode = b.dataset.m;
+    $('importMode').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  });
   $('importBtn').addEventListener('click', () => {
     const r = $('importResult');
     let data;
     try { data = importCode($('importCode').value); }
     catch (e) { r.textContent = 'コードが正しくありません。「NT3-」から最後までコピーできているか確認してください。'; r.className = 'result ng'; return; }
-    openModal('いまの記録を、このコードの記録に置きかえますか?', () => {
-      save = data; writeSave(); renderSoundBtns(); renderSettings();
-      r.textContent = '読み込みました!'; r.className = 'result ok';
+    const merge = importMode === 'merge';
+    openModal(merge ? 'いまの記録と、このコードの記録を あわせますか?(進んでいるほうが残ります)' : 'いまの記録を、このコードの記録に 置きかえますか?(いまの記録は消えます)', () => {
+      save = merge ? mergeSaves(save, data) : data;
+      writeSave(); renderSoundBtns(); renderSettings();
+      r.textContent = merge ? 'あわせました!' : '読み込みました!'; r.className = 'result ok';
     });
   });
   $('resetBtn').addEventListener('click', () => {
@@ -881,7 +906,7 @@
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
-  window.__NT = { st, P, solveClock() { const ok = handAngles(P().clock); st.ca.m = ok.m; if (P().clock.mode !== 'minute') st.ca.h = ok.h; drawHands(); }, weakGens };   // 動作確認(テスト)用
+  window.__NT = { mergeSaves, normalize,  st, P, solveClock() { const ok = handAngles(P().clock); st.ca.m = ok.m; if (P().clock.mode !== 'minute') st.ca.h = ok.h; drawHands(); }, weakGens };   // 動作確認(テスト)用
   $('shuriken').innerHTML = SHURIKEN_SVG;
   renderSoundBtns();
   writeSave();
