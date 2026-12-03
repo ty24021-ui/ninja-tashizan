@@ -438,6 +438,146 @@ const U12 = [
   } },
 ];
 
+
+// ---------- 単元13: 大きさくらべ(ながさ・かさ・ひろさ) ----------
+const RED = '{赤|あか}い', BLUE = '{青|あお}い';
+const U13 = [
+  { w: 2, f() {   // はしを そろえて くらべる / そろって いない
+    const a = ri(4, 11); let b; do { b = ri(4, 11); } while (Math.abs(a - b) < 2);
+    const aligned = Math.random() < .5, offA = aligned ? 0 : ri(0, 2), offB = aligned ? 0 : ri(0, 2);
+    const ok = a > b ? R(RED + ' テープ') : R(BLUE + ' テープ');
+    return choiceP({ text: R('どちらの テープが ながい?'), visual: tapesSVG([{ len: a, off: offA, color: '#e53935' }, { len: b, off: offB, color: '#1e88e5' }], false), key: `l${a}${b}${offA}${offB}`,
+      hints: [R(aligned ? 'はしが そろって いるね。はみでた ほうが ながい' : 'はしが そろって いないよ! りょうはしを よく みよう'), R('ゆびで はしから はしまで なぞって くらべよう')] },
+      ok, [a > b ? R(BLUE + ' テープ') : R(RED + ' テープ')], 'txt');
+  } },
+  { w: 2, f() {   // マス いくつぶん
+    const a = ri(3, 12), off = ri(0, 1);
+    return inputP({ text: R(`${RED} テープは マス いくつぶん?`), visual: tapesSVG([{ len: a, off, color: '#e53935' }], true), answer: a, suffix: 'つぶん', key: 'g' + a + off,
+      hints: [R('テープの {上|うえ}の マスを 1つずつ かぞえよう'), R('5つ かぞえたら しるしを つけると わかりやすいよ')] });
+  } },
+  { w: 2, f() {   // マスで ちがいを もとめる
+    const a = ri(4, 12); let b; do { b = ri(3, 12); } while (b === a);
+    const longA = a > b;
+    return inputP({ text: R(`${longA ? RED : BLUE} テープは ${longA ? BLUE : RED} テープより マス いくつぶん ながい?`),
+      visual: tapesSVG([{ len: a, off: 0, color: '#e53935' }, { len: b, off: 0, color: '#1e88e5' }], true), answer: Math.abs(a - b), suffix: 'つぶん', key: `d${a}-${b}`,
+      hints: [R('ながい ほうの はみでた マスを かぞえよう'), R(`${Math.max(a, b)} − ${Math.min(a, b)} を かんがえよう`)] });
+  } },
+  { w: 2, f() {   // おなじ いれものの 水
+    const a = ri(2, 9); let b; do { b = ri(2, 9); } while (Math.abs(a - b) < 2);
+    return choiceP({ text: R('おなじ コップだよ。{水|みず}が おおく 入って いるのは どっち?'), visual: glassesSVG([a, b], ['あ', 'い']), key: `w${a}${b}`,
+      hints: [R('おなじ いれもの だから、{水|みず}の たかさで くらべられるよ'), R('{水|みず}の いちばん {上|うえ}を くらべよう')] },
+      a > b ? 'あ' : 'い', [a > b ? 'い' : 'あ'], 'big');
+  } },
+  { w: 2, f() {   // コップ なんばいぶん
+    const a = ri(3, 9); let b; do { b = ri(3, 9); } while (b === a);
+    const ask = Math.random() < .5;
+    const vis = `<div class="cmp2"><div class="lab">やかん: コップ ${a}はいぶん</div>${cupsRow(a)}<div class="lab">すいとう: コップ ${b}はいぶん</div>${cupsRow(b)}</div>`;
+    if (ask) return choiceP({ text: R('{水|みず}が おおく 入るのは どっち?'), visual: vis, key: `c${a}${b}`,
+      hints: [R('おなじ コップで はかって いるから、かずで くらべられるよ'), R(`${a}はいと ${b}はい、どちらが おおい?`)] }, a > b ? 'やかん' : 'すいとう', [a > b ? 'すいとう' : 'やかん'], 'txt');
+    return inputP({ text: R(`${a > b ? 'やかん' : 'すいとう'}の ほうが コップ なんばいぶん おおい?`), visual: vis, answer: Math.abs(a - b), suffix: 'はいぶん', key: `e${a}${b}`,
+      hints: [R('おおい ほうから すくない ほうを ひこう'), R(`${Math.max(a, b)} − ${Math.min(a, b)}`)] });
+  } },
+  { w: 2, f() {   // マスの かずで ひろさ
+    const a = ri(5, 10); let b; do { b = ri(5, 10); } while (b === a);
+    const vis = `<div class="shapes2"><div>${gridShape(polyomino(a), '#ffb74d')}<div class="lab">あ</div></div><div>${gridShape(polyomino(b), '#81c784')}<div class="lab">い</div></div></div>`;
+    if (Math.random() < .5) return choiceP({ text: R('ひろいのは どっち?'), visual: vis, key: `s${a}${b}`,
+      hints: [R('おなじ おおきさの マスが いくつ あるか かぞえよう'), R('マスが おおい ほうが ひろいよ')] }, a > b ? 'あ' : 'い', [a > b ? 'い' : 'あ'], 'big');
+    return inputP({ text: R('「あ」は マス いくつぶん?'), visual: vis, answer: a, suffix: 'つぶん', key: `t${a}${b}`,
+      hints: [R('マスを 1つずつ ゆびで おさえて かぞえよう'), R('かぞえた マスに しるしを つける つもりで')] });
+  } },
+];
+
+// ---------- 単元14: かたちづくり ----------
+const U14 = [
+  { w: 3, f() {
+    const key = pick(Object.keys(TRI_SHAPES));
+    return inputP({ text: R('さんかくの いろいたが なんまいで できて いる?'), visual: triShapeSVG(key, false), answer: TRI_SHAPES[key].n, suffix: 'まい', key: 'n' + key,
+      hints: [R('せんで くぎられた さんかくを かぞえよう'), triShapeSVG(key, true) + R('<div>いろを わけて みたよ</div>')] });
+  } },
+  { w: 2, f() {
+    const k = pick([2, 3, 4]);
+    const keys = Object.keys(TRI_SHAPES);
+    const ok = pick(keys.filter(x => TRI_SHAPES[x].n === k));
+    const wr = shuffle(keys.filter(x => TRI_SHAPES[x].n !== k)).slice(0, 2);
+    return choiceP({ text: R(`さんかくの いろいた ${k}まいで できる かたちは どれ?`), key: 'm' + ok + wr.join(),
+      hints: [R('それぞれ さんかくが なんまい あるか かぞえよう'), R(`ちょうど ${k}まいの ものを えらぼう`)] },
+      `<div class="pic">${triShapeSVG(ok, false)}</div>`, wr.map(x => `<div class="pic">${triShapeSVG(x, false)}</div>`), 'pics');
+  } },
+  { w: 3, f() {
+    const key = pick(Object.keys(STICK_SHAPES)), n = STICK_SHAPES[key].length;
+    return inputP({ text: R('ぼうを なんぼん つかって いる?'), visual: sticksSVG(key), answer: n, suffix: 'ほん', key: 'k' + key,
+      hints: [R('1ぽんずつ ゆびで おさえて かぞえよう'), R('となりの かたちと いっしょに つかって いる ぼうも 1ぽん だよ')] });
+  } },
+  { w: 2, f() {
+    const kind = pick(['circle', 'triangle', 'square']), name = { circle: 'まる', triangle: 'さんかく', square: 'しかく' }[kind];
+    const counts = { circle: ri(1, 5), triangle: ri(1, 5), square: ri(1, 5) };
+    return inputP({ text: R(`${name}は いくつ ある?`), visual: shapeMix(counts), answer: counts[kind], suffix: 'こ', key: kind + Object.values(counts).join(),
+      hints: [R(kind === 'triangle' ? 'かどが 3つの かたち だよ' : kind === 'square' ? 'かどが 4つの かたち だよ' : 'かどが ない かたち だよ'), R(`${name}だけ ゆびで おさえて かぞえよう`)] });
+  } },
+];
+
+// ---------- 単元15: 100(120)までの かず・ずを つかって かんがえよう ----------
+const U15 = [
+  { w: 2, f() {
+    const t = ri(2, 9), o = ri(0, 9);
+    return inputP({ text: R(`10の たばが ${t}つと、バラが ${o}{本|ほん}。ぜんぶで なんぼん?`), visual: tensOnes(t, o), answer: t * 10 + o, suffix: 'ほん', key: `b${t}${o}`,
+      hints: [R(`10が ${t}つで ${t * 10}`), R(`${t * 10}と ${o}で …`)] });
+  } },
+  { w: 2, f() {
+    const n = ri(21, 99), tens = Math.random() < .5;
+    return inputP({ text: R(`${n}の ${tens ? '10の くらい' : '1の くらい'}の すうじは?`), answer: tens ? Math.floor(n / 10) : n % 10, key: `p${n}${tens}`,
+      hints: [R('{左|ひだり}が 10の くらい、{右|みぎ}が 1の くらい'), tensOnes(Math.floor(n / 10), n % 10)] });
+  } },
+  { w: 2, f() {
+    const r0 = ri(0, 7), c0 = ri(0, 5), rows = 3, cols = 5;
+    const blank = (r0 + ri(0, rows - 1)) * 10 + c0 + ri(0, cols - 1) + 1;
+    return inputP({ text: R('100の ひょうの いちぶ だよ。?に はいる かずは?'), visual: hundredWin(r0, c0, rows, cols, blank), answer: blank, key: 'h' + blank + r0 + c0,
+      hints: [R('{右|みぎ}へ いくと 1 ふえる、{下|した}へ いくと 10 ふえる'), R('{左|ひだり}どなりの かずの つぎは?')] });
+  } },
+  { w: 2, f() {
+    const r = Math.random();
+    if (r < 0.4) { const s = ri(95, 112), seq = [s, s + 1, s + 2, s + 3, s + 4], bi = ri(1, 4);
+      return inputP({ text: R('?に はいる かずは?'), visual: numBoxes(seq, bi), answer: seq[bi], key: 'q' + s + bi, hints: [R('1つずつ ふえて いるよ'), R('99の つぎは 100、100の つぎは 101')] }); }
+    const n = ri(60, 110), d = pick([1, 2, 5, 10]), up = Math.random() < .6 || n - d < 50;
+    return inputP({ text: R(up ? `${n}より ${d} {大|おお}きい かずは?` : `${n}より ${d} {小|ちい}さい かずは?`), answer: up ? n + d : n - d, key: 'u' + n + d + up,
+      hints: [R(d === 10 ? '10の くらいが 1 かわるよ' : '1の くらいを みよう'), R(up ? `${n} + ${d}` : `${n} − ${d}`)] });
+  } },
+  { w: 1, f() {
+    const a = ri(40, 120); let b; do { b = ri(40, 120); } while (b === a || Math.abs(a - b) > 30);
+    const big = Math.random() < .6, ok = big ? Math.max(a, b) : Math.min(a, b);
+    return choiceP({ text: R(big ? '{大|おお}きい ほうの かずを えらぼう' : '{小|ちい}さい ほうの かずを えらぼう'), key: `g${a}-${b}${big}`,
+      hints: [R('まず けたの かずと、いちばん {左|ひだり}の すうじを くらべよう'), R('おなじなら つぎの すうじを くらべよう')] }, String(ok), [String(ok === a ? b : a)], 'big');
+  } },
+  { w: 3, f() {
+    const r = Math.random();
+    if (r < 0.3) { const a = ri(1, 8), b = ri(1, 9 - a); return eqP([a * 10, b * 10], '+', { answer: (a + b) * 10, key: `t${a}+${b}`, hints: [R('10の たばで かんがえよう'), R(`${a} + ${b} = ${a + b} だから 10が ${a + b}こ`)] }); }
+    if (r < 0.5) { const a = ri(3, 10), b = ri(1, a - 1); return eqP([a * 10, b * 10], '−', { answer: (a - b) * 10, key: `u${a}-${b}`, hints: [R('10の たばで かんがえよう'), R(`${a} − ${b} = ${a - b} だから 10が ${a - b}こ`)] }); }
+    if (r < 0.65) { const t = ri(2, 9) * 10, o = ri(1, 9); return eqP([t, o], '+', { answer: t + o, key: `v${t}+${o}`, hints: [R(`${t}と ${o}で …`), tensOnes(t / 10, o)] }); }
+    if (r < 0.85) { const a = ri(2, 9) * 10 + ri(1, 8), o = ri(1, 9 - a % 10); return eqP([a, o], '+', { answer: a + o, key: `w${a}+${o}`, hints: [R(`1の くらいだけ たそう: ${a % 10} + ${o}`), tensOnes(Math.floor(a / 10), a % 10)] }); }
+    const a = ri(2, 9) * 10 + ri(2, 9), o = ri(1, a % 10); return eqP([a, o], '−', { answer: a - o, key: `x${a}-${o}`, hints: [R(`1の くらいだけ ひこう: ${a % 10} − ${o}`), tensOnes(Math.floor(a / 10), a % 10)] });
+  } },
+  { w: 3, f() {   // ずを つかって かんがえよう
+    const k = pick(['before', 'total', 'after', 'more', 'less', 'other']);
+    if (k === 'before') { const n = ri(3, 8);
+      return inputP({ text: R(`{人|ひと}が ならんで いるよ。わたしの まえに ${n}{人|にん} いるよ。わたしは まえから なんばんめ?`), answer: n + 1, suffix: 'ばんめ', key: 'a' + n,
+        hints: [lineDots(n + 1, n, 'まえ→'), R('まえの {人|ひと}と、わたし(●)を かぞえよう')] }); }
+    if (k === 'total') { const a = ri(2, 7), b = ri(2, 6);
+      return inputP({ text: R(`わたしは まえから ${a}ばんめ。わたしの うしろに ${b}{人|にん} いるよ。みんなで なんにん?`), answer: a + b, suffix: R('{人|にん}'), key: 'b' + a + b,
+        hints: [lineDots(a + b, a - 1, 'まえ→'), R(`${a}ばんめまでで ${a}{人|にん}。それと うしろの ${b}{人|にん}`)] }); }
+    if (k === 'after') { const n = ri(6, 10), a = ri(2, n - 2);
+      return inputP({ text: R(`${n}{人|にん} ならんで いるよ。わたしは まえから ${a}ばんめ。わたしの うしろには なんにん?`), answer: n - a, suffix: R('{人|にん}'), key: 'c' + n + a,
+        hints: [lineDots(n, a - 1, 'まえ→'), R(`まえから ${a}{人|にん}を のぞくと のこりは?`)] }); }
+    const [A, B] = twoItems(), a = ri(4, 9), d = ri(2, 4);
+    if (k === 'more') return inputP({ text: R(`${NM(A)}が ${a}こ。${NM(B)}は ${NM(A)}より ${d}こ おおいよ。${NM(B)}は いくつ?`), answer: a + d, suffix: 'こ', key: 'd' + a + d,
+      hints: [R(`<div class="ldots">${'○'.repeat(a)}</div><div class="ldots">${'○'.repeat(a)}<span class="me">${'●'.repeat(d)}</span></div>`), R(`「おおい」から たしざん: ${a} + ${d}`)] });
+    if (k === 'less') return inputP({ text: R(`${NM(A)}が ${a}こ。${NM(B)}は ${NM(A)}より ${d}こ すくないよ。${NM(B)}は いくつ?`), answer: a - d, suffix: 'こ', key: 'e' + a + d,
+      hints: [R(`<div class="ldots">${'○'.repeat(a)}</div><div class="ldots">${'○'.repeat(a - d)}</div>`), R(`「すくない」から ひきざん: ${a} − ${d}`)] });
+    const kids = ri(5, 9), got = ri(2, kids - 1);
+    return inputP({ text: R(`こどもが ${kids}{人|にん} いるよ。おにぎりを 1{人|ひとり} 1こずつ くばるよ。おにぎりは ${got}こ。もらえない こどもは なんにん?`), answer: kids - got, suffix: R('{人|にん}'), key: 'f' + kids + got,
+      hints: [R(`<div class="ldots">${'○'.repeat(kids)}</div><div class="ldots">${'●'.repeat(got)}</div>`), R(`${kids} − ${got} を かんがえよう`)] });
+  } },
+];
+
 // ---------- 単元の いちらん(15こ。built=false は じゅんびちゅう) ----------
 const UNITS = [
   { id: 'u01', name: 'なかまづくりと 10までの かず', goal: 'かずを かぞえたり、どちらが おおいか くらべたり しよう', enemies: ['koni_red', 'koni_blue', 'koni_yellow', 'koni_green'], gens: U01 },
@@ -452,7 +592,9 @@ const UNITS = [
   { id: 'u10', name: '3つの かずの けいさん', goal: '{左|ひだり}から じゅんに けいさん しよう', enemies: ['rokurokubi', 'chouchin', 'nopperabou'], gens: U10 },
   { id: 'u11', name: 'くりあがりの ある たしざん', goal: 'さくらんぼで 10を つくって けいさん しよう', enemies: ['kurooni', 'murasakioni', 'hitotsume'], gens: U11 },
   { id: 'u12', name: 'くりさがりの ある ひきざん', goal: '10から ひいて、のこりと あわせよう', enemies: ['nurarihyon', 'nekomata', 'kinoni'], gens: U12 },
-  { id: 'u13', name: '{大|おお}きさくらべ' }, { id: 'u14', name: 'かたちづくり' }, { id: 'u15', name: '100までの かず' },
+  { id: 'u13', name: '{大|おお}きさくらべ', goal: 'ながさ・かさ・ひろさを くらべよう', enemies: ['kinoni', 'mitsume', 'honoo'], gens: U13 },
+  { id: 'u14', name: 'かたちづくり', goal: 'いろいたや ぼうで かたちを つくろう', enemies: ['nurikabe', 'rokurokubi', 'honoo'], gens: U14 },
+  { id: 'u15', name: '100までの かず', goal: '120までの かずと、ずを つかった おはなしの もんだい', enemies: ['mitsume', 'kinoni', 'nurarihyon'], gens: U15 },
 ];
 UNITS.forEach((u, i) => { u.no = i + 1; u.built = !!u.gens; });
 

@@ -366,7 +366,7 @@
     if (st.busy || P().type !== 'input') return;
     if (k === 'del') { sfx.del(); st.input = st.input.slice(0, -1); }
     else if (k === 'go') { if (st.input !== '') judge(parseInt(st.input, 10) === P().answer); return; }
-    else if (st.input.length < 2) { sfx.tap(); st.input = (st.input === '0' ? '' : st.input) + k; }
+    else if (st.input.length < 3) { sfx.tap(); st.input = (st.input === '0' ? '' : st.input) + k; }
     const box = $('answerBox'); if (box) box.classList.remove('wrong');
     renderInput();
   }
@@ -509,6 +509,10 @@
       const b = BOOKS[c.book];
       title = `まき${c.book + 1} クリア!`; art = '<div class="crown">👑</div>';
       sub = `${R(ONI[b.boss].name)}を たおした!`;
+      if (BOOKS.every(x => x === b || save.b[x.id])) {
+        title = 'でんせつの にんじゃ!'; art = '<div class="crown">👑🥷👑</div>';
+        sub = `${R(ONI[b.boss].name)}を たおした!<br>1ねんせいの さんすう ぜんぶ クリア!`;
+      }
       save.b[b.id] = true;
     } else {
       const l = LEGACY[c.level];

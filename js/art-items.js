@@ -258,3 +258,114 @@ function busFlow(start, steps) {
   return `<div class="busflow"><div class="bf">${BUS_SVG}<b>${start}${R('{人|にん}')}</b></div>${steps.map(([s, n]) =>
     `<span class="arr">→</span><div class="bf ${s > 0 ? 'on' : 'off'}">${s > 0 ? 'のる' : 'おりる'}<b>${n}${R('{人|にん}')}</b></div>`).join('')}</div>`;
 }
+
+// ===== まき5: ながさ・かさ・ひろさ・いろいた・ぼう・100の ひょう =====
+// テープ: tapes=[{len, off, color}](1めもり=u px)。grid=true で マスめを かく
+function tapesSVG(tapes, grid) {
+  const u = 24, W = 330, rowH = 44, H = tapes.length * rowH + 8;
+  let g = '';
+  if (grid) {
+    const maxX = Math.max(...tapes.map(t => t.off + t.len));
+    for (let r = 0; r < tapes.length; r++) for (let i = 0; i < maxX; i++)
+      g += `<rect x="${10 + i * u}" y="${8 + r * rowH}" width="${u}" height="${u}" fill="none" stroke="rgba(255,255,255,.35)"/>`;
+  }
+  const t = tapes.map((tp, r) => `<rect x="${10 + tp.off * u}" y="${8 + r * rowH + 3}" width="${tp.len * u}" height="${u - 6}" rx="4" fill="${tp.color}" stroke="#222" stroke-width="1.5"/>
+    <text x="4" y="${8 + r * rowH + 17}" fill="#fff" font-size="12" font-weight="700" text-anchor="end"></text>`).join('');
+  return `<svg class="tapes" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${g}${t}</svg>`;
+}
+// おなじ いれものに 入った 水(level: 0〜10)
+function glassesSVG(levels, labels) {
+  return `<svg class="glasses" viewBox="0 0 ${levels.length * 100} 130" xmlns="http://www.w3.org/2000/svg">${levels.map((lv, i) => {
+    const x = i * 100 + 22, top = 14, h = 90, wh = h * lv / 10;
+    return `<rect x="${x}" y="${top + h - wh}" width="56" height="${wh}" fill="#64b5f6" opacity=".85"/>
+      <path d="M${x} ${top} V${top + h} H${x + 56} V${top}" fill="none" stroke="#e8f4ff" stroke-width="3"/>
+      <text x="${x + 28}" y="124" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">${labels[i]}</text>`;
+  }).join('')}</svg>`;
+}
+// コップ n はいぶん
+function cupsRow(n) {
+  const cup = `<svg viewBox="0 0 30 34"><path d="M4 4 L8 32 H22 L26 4Z" fill="#e8f4ff" stroke="#8ab4dc" stroke-width="1.5"/><path d="M6 12 L9 31 H21 L24 12Z" fill="#64b5f6"/></svg>`;
+  return `<div class="cups">${Array.from({ length: n }, () => `<span>${cup}</span>`).join('')}</div>`;
+}
+// マスで できた かたち(cells=[[x,y]])
+function gridShape(cells, color) {
+  const u = 22, maxX = Math.max(...cells.map(c => c[0])) + 1, maxY = Math.max(...cells.map(c => c[1])) + 1;
+  return `<svg class="gshape" viewBox="-2 -2 ${maxX * u + 4} ${maxY * u + 4}" width="${maxX * u + 4}" height="${maxY * u + 4}" xmlns="http://www.w3.org/2000/svg">${cells.map(([x, y]) =>
+    `<rect x="${x * u}" y="${y * u}" width="${u}" height="${u}" fill="${color}" stroke="#222" stroke-width="1.5"/>`).join('')}</svg>`;
+}
+// つながった マスの かたちを つくる
+function polyomino(n, w = 5, h = 4) {
+  const set = new Set(['0,0']), cells = [[0, 0]];
+  while (cells.length < n) {
+    const [x, y] = pick(cells), [dx, dy] = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]), nx = x + dx, ny = y + dy;
+    if (nx < 0 || ny < 0 || nx >= w || ny >= h || set.has(nx + ',' + ny)) continue;
+    set.add(nx + ',' + ny); cells.push([nx, ny]);
+  }
+  return cells;
+}
+// いろいた(さんかく)で できた かたち。tris=[[[x,y],[x,y],[x,y]], ...]
+const TRI_SHAPES = {
+  square:  { n: 2, tris: [[[0, 0], [1, 0], [0, 1]], [[1, 0], [1, 1], [0, 1]]] },
+  bigtri:  { n: 2, tris: [[[0, 1], [1, 0], [1, 1]], [[1, 0], [2, 1], [1, 1]]] },
+  para:    { n: 2, tris: [[[0, 1], [1, 0], [1, 1]], [[1, 0], [2, 0], [1, 1]]] },
+  trap:    { n: 3, tris: [[[0, 1], [1, 0], [1, 1]], [[1, 0], [2, 1], [1, 1]], [[1, 0], [2, 0], [2, 1]]] },
+  diamond: { n: 4, tris: [[[1, 0], [2, 1], [1, 1]], [[2, 1], [1, 2], [1, 1]], [[1, 2], [0, 1], [1, 1]], [[0, 1], [1, 0], [1, 1]]] },
+  bigtri4: { n: 4, tris: [[[0, 0], [0, 1], [1, 1]], [[0, 1], [1, 1], [0, 2]], [[1, 1], [1, 2], [0, 2]], [[1, 1], [2, 2], [1, 2]]] },
+  rect:    { n: 4, tris: [[[0, 0], [1, 0], [0, 1]], [[1, 0], [1, 1], [0, 1]], [[1, 0], [2, 0], [1, 1]], [[2, 0], [2, 1], [1, 1]]] },
+  house:   { n: 6, tris: [[[0, 1], [1, 0], [1, 1]], [[1, 0], [2, 1], [1, 1]], [[0, 1], [1, 1], [0, 2]], [[1, 1], [1, 2], [0, 2]], [[1, 1], [2, 1], [1, 2]], [[2, 1], [2, 2], [1, 2]]] },
+};
+function triShapeSVG(key, colorful) {
+  const s = TRI_SHAPES[key], u = 46;
+  const xs = s.tris.flat().map(p => p[0]), ys = s.tris.flat().map(p => p[1]);
+  const W = Math.max(...xs) * u, H = Math.max(...ys) * u;
+  const cols = ['#ffb74d', '#4fc3f7', '#aed581', '#f06292', '#ba68c8', '#ffd54f'];
+  return `<svg class="trishape" viewBox="-3 -3 ${W + 6} ${H + 6}" width="${W + 6}" height="${H + 6}" xmlns="http://www.w3.org/2000/svg">${s.tris.map((t, i) =>
+    `<path d="M${t.map(p => p[0] * u + ' ' + p[1] * u).join(' L')}Z" fill="${colorful ? cols[i % 6] : '#ffb74d'}" stroke="#3a2a10" stroke-width="2.2" stroke-linejoin="round"/>`).join('')}</svg>`;
+}
+// ぼうで つくった かたち(segs=[[x1,y1,x2,y2]])
+const STICK_SHAPES = {
+  tri:     [[0, 1, 1, 1], [0, 1, 0.5, 0.13], [0.5, 0.13, 1, 1]],
+  square:  [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]],
+  two:     [[0, 0, 1, 0], [1, 0, 2, 0], [0, 1, 1, 1], [1, 1, 2, 1], [0, 0, 0, 1], [1, 0, 1, 1], [2, 0, 2, 1]],
+  house:   [[0, 1, 1, 1], [1, 1, 1, 2], [1, 2, 0, 2], [0, 2, 0, 1], [0, 1, 0.5, 0.13], [0.5, 0.13, 1, 1]],
+  rect:    [[0, 0, 1, 0], [1, 0, 2, 0], [2, 0, 2, 1], [2, 1, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]],
+  tri2:    [[0, 1, 1, 1], [1, 1, 2, 1], [0, 1, 0.5, 0.13], [0.5, 0.13, 1, 1], [1, 1, 1.5, 0.13], [1.5, 0.13, 2, 1], [0.5, 0.13, 1.5, 0.13]],
+  three:   [[0, 0, 1, 0], [1, 0, 2, 0], [2, 0, 3, 0], [0, 1, 1, 1], [1, 1, 2, 1], [2, 1, 3, 1], [0, 0, 0, 1], [1, 0, 1, 1], [2, 0, 2, 1], [3, 0, 3, 1]],
+};
+function sticksSVG(key) {
+  const segs = STICK_SHAPES[key], u = 60;
+  const W = Math.max(...segs.flatMap(s => [s[0], s[2]])) * u, H = Math.max(...segs.flatMap(s => [s[1], s[3]])) * u;
+  return `<svg class="sticks" viewBox="-8 -8 ${W + 16} ${H + 16}" width="${W + 16}" height="${H + 16}" xmlns="http://www.w3.org/2000/svg">${segs.map(([a, b, c, d]) => {
+    const x1 = a * u, y1 = b * u, x2 = c * u, y2 = d * u, dx = (x2 - x1) * 0.06, dy = (y2 - y1) * 0.06;
+    return `<line x1="${x1 + dx}" y1="${y1 + dy}" x2="${x2 - dx}" y2="${y2 - dy}" stroke="#7a4a20" stroke-width="9" stroke-linecap="round"/>
+      <line x1="${x1 + dx}" y1="${y1 + dy}" x2="${x2 - dx}" y2="${y2 - dy}" stroke="#e0b070" stroke-width="5" stroke-linecap="round"/>`;
+  }).join('')}</svg>`;
+}
+// まる・さんかく・しかくが まざった え
+function shapeMix(counts) {
+  const kinds = shuffle(Object.entries(counts).flatMap(([k, n]) => Array(n).fill(k)));
+  const cols = ['#ffb74d', '#4fc3f7', '#aed581', '#f06292', '#ffd54f'];
+  const sh = (k, c) => k === 'circle' ? `<circle cx="16" cy="16" r="13" fill="${c}" stroke="#222" stroke-width="1.5"/>`
+    : k === 'triangle' ? `<path d="M16 3 L29 28 H3Z" fill="${c}" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>`
+    : `<rect x="4" y="4" width="24" height="24" fill="${c}" stroke="#222" stroke-width="1.5"/>`;
+  return `<div class="shapemix">${kinds.map((k, i) => `<svg viewBox="0 0 32 32" style="transform:rotate(${ri(-25, 25)}deg)">${sh(k, cols[i % 5])}</svg>`).join('')}</div>`;
+}
+// 10の たば と バラ
+function tensOnes(t, o) {
+  const bundle = `<svg viewBox="0 0 22 60"><g stroke="#7a4a20" stroke-width="1">${Array.from({ length: 5 }, (_, i) => `<rect x="${1 + i * 4}" y="2" width="3.4" height="56" fill="#e0b070"/>`).join('')}</g><rect x="0" y="26" width="22" height="7" fill="#c62828"/></svg>`;
+  const one = `<svg viewBox="0 0 6 60"><rect x="1" y="2" width="4" height="56" fill="#e0b070" stroke="#7a4a20" stroke-width="1"/></svg>`;
+  return `<div class="tensones"><div class="bundles">${Array(t).fill(`<span class="bd">${bundle}</span>`).join('')}</div><div class="ones">${Array(o).fill(`<span class="on">${one}</span>`).join('')}</div></div>`;
+}
+// 100の ひょうの いちぶ(r0 ぎょうめ から rows ぎょう、c0 れつめ から cols れつ)
+function hundredWin(r0, c0, rows, cols, blank) {
+  let h = '';
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const v = (r0 + r) * 10 + c0 + c + 1;
+    h += `<div class="hc${v === blank ? ' q' : ''}">${v === blank ? '?' : v}</div>`;
+  }
+  return `<div class="hwin" style="grid-template-columns:repeat(${cols},44px)">${h}</div>`;
+}
+// ならびの ず(○ と ● わたし)
+function lineDots(n, me, label) {
+  return `<div class="ldots">${label ? `<span class="lf">${R(label)}</span>` : ''}${Array.from({ length: n }, (_, i) => `<span class="${i === me ? 'me' : ''}">${i === me ? '●' : '○'}</span>`).join('')}</div>`;
+}
