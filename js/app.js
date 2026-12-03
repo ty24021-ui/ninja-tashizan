@@ -1,0 +1,625 @@
+'use strict';
+// =====================================================================
+// ゲームの しくみ(画面・たたかい・きろく・せってい)
+// =====================================================================
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  // ===== きろく(ブラウザの localStorage に ほぞん) =====
+  // u: 単元ごとの {s: 巻物の数, p: 免許皆伝に 合格したか}
+  // b: 巻の ボスを たおしたか  L: 道場の クリア回数  z: ずかん  m: 音  ul: 設定で 開けた 単元
+  const SAVE_KEY = 'ninja-tashizan-v1';
+  const freshSave = () => ({ v: 3, u: {}, b: {}, L: {}, z: {}, c: 0, m: true, ul: 1 });
+  function normalize(d) {
+    const s = freshSave();
+    if (!d || typeof d !== 'object') return s;
+    if (typeof d.sound === 'boolean') s.m = d.sound;
+    if (typeof d.m === 'boolean') s.m = d.m;
+    if (typeof d.m === 'number') s.m = d.m !== 0;
+    const z = d.z || d.zukan;
+    if (z && typeof z === 'object') for (const id of ONI_ORDER) if (z[id] > 0) s.z[id] = z[id] | 0;
+    const c = d.c ?? d.totalClears;
+    if (typeof c === 'number') s.c = Math.max(0, c | 0);
+    if (d.v === 3) {   // 新しい形の きろくだけ すすみぐあいを つかう(前の形は 巻物リセット)
+      for (const u of UNITS) {
+        const x = d.u && d.u[u.id];
+        if (x) s.u[u.id] = { s: Math.max(0, Math.min(3, x.s | 0)), p: !!x.p };
+      }
+      for (const b of BOOKS) if (d.b && d.b[b.id]) s.b[b.id] = true;
+      for (const l of LEGACY) if (d.L && d.L[l.id] > 0) s.L[l.id] = d.L[l.id] | 0;
+      if (typeof d.ul === 'number') s.ul = Math.max(1, Math.min(UNITS.length, d.ul | 0));
+    }
+    return s;
+  }
+  let save;
+  try { save = normalize(JSON.parse(localStorage.getItem(SAVE_KEY))); } catch (e) { save = freshSave(); }
+  const writeSave = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+  const uRec = (u) => save.u[u.id] || (save.u[u.id] = { s: 0, p: false });
+
+  const unitOpen = (i) => UNITS[i].built && (i === 0 || i < save.ul || uRec(UNITS[i - 1]).p);
+  const bookOpen = (b) => b.units.every(i => UNITS[i].built && uRec(UNITS[i]).p);
+  const bookOf = (i) => BOOKS.find(b => b.units.includes(i));
+
+  // 引き継ぎコード: NT3- と きろくを Base64(英数字)に したもの
+  const exportCode = () => 'NT3-' + btoa(JSON.stringify(save));
+  function importCode(text) {
+    const t = (text || '').replace(/\s+/g, '');
+    const m = t.match(/^NT([23])-(.+)$/);
+    if (!m) throw new Error('prefix');
+    const d = JSON.parse(atob(m[2]));
+    return normalize(m[1] === '3' ? d : { z: d.z, c: d.c, m: d.m });
+  }
+
+  // ===== 効果音(Web Audio で その場で つくる) =====
+  let actx = null;
+  function audio() {
+    if (!save.m) return null;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+    } catch (e) { return null; }
+    return actx;
+  }
+  function tone(freq, dur, type = 'sine', vol = 0.25, delay = 0, slideTo = null) {
+    const ctx = audio(); if (!ctx) return;
+    const t = ctx.currentTime + delay;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function whoosh(delay = 0, dur = 0.3) {
+    const ctx = audio(); if (!ctx) return;
+    const t = ctx.currentTime + delay, len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2;
+    f.frequency.setValueAtTime(800, t); f.frequency.exponentialRampToValueAtTime(4000, t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(g).connect(ctx.destination); src.start(t);
+  }
+  const sfx = {
+    tap: () => tone(700, 0.06, 'sine', 0.15),
+    del: () => tone(400, 0.07, 'sine', 0.12),
+    throw: () => whoosh(0, 0.32),
+    hit: () => { tone(520, 0.25, 'square', 0.08, 0, 140); tone(1046, 0.12, 'sine', 0.2, 0.05); },
+    correct: () => [1046, 1318, 1568].forEach((f, i) => tone(f, 0.18, 'triangle', 0.22, 0.35 + i * 0.08)),
+    wrong: () => { tone(330, 0.18, 'triangle', 0.25, 0, 300); tone(247, 0.3, 'triangle', 0.25, 0.18, 200); },
+    clear: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, i === 3 ? 0.6 : 0.16, 'triangle', 0.25, i * 0.14)),
+    scroll: () => [1568, 2093].forEach((f, i) => tone(f, 0.25, 'sine', 0.18, 0.75 + i * 0.1)),
+    button: () => tone(880, 0.08, 'triangle', 0.15),
+    boss: () => { [0, 0.25, 0.5].forEach(d => tone(90, 0.22, 'square', 0.18, d, 60)); tone(110, 0.7, 'sawtooth', 0.12, 0.8, 70); },
+    bossHit: () => { tone(160, 0.3, 'square', 0.15, 0, 60); tone(880, 0.1, 'sine', 0.15, 0.02); },
+    bossDown: () => { tone(300, 0.5, 'sawtooth', 0.12, 0, 60); [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.2, 'triangle', 0.22, 0.45 + i * 0.1)); },
+    pass: () => [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => tone(f, i === 5 ? 0.8 : 0.15, 'triangle', 0.25, i * 0.12)),
+    fail: () => [392, 349, 330].forEach((f, i) => tone(f, 0.25, 'triangle', 0.2, i * 0.2)),
+  };
+
+  // ===== 画面の 道具 =====
+  function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); window.scrollTo(0, 0); }
+  const setBg = (n) => { document.body.className = 'bg' + n; };
+  function toast(text) {
+    const t = $('toast'); t.textContent = text; t.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+  let modalAction = null;
+  function openModal(text, onYes) {
+    modalAction = onYes;
+    $('modalText').innerHTML = R(text);
+    $('modalYes').style.display = onYes ? '' : 'none';
+    $('modalNo').textContent = onYes ? 'やめる' : 'わかった';
+    $('modal').classList.add('show');
+  }
+  $('modalNo').addEventListener('click', () => $('modal').classList.remove('show'));
+  $('modalYes').addEventListener('click', () => { $('modal').classList.remove('show'); if (modalAction) modalAction(); });
+
+  (function makeSky() {
+    const sky = $('sky');
+    for (let i = 0; i < 40; i++) {
+      const s = document.createElement('div'); s.className = 'star';
+      s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 45 + '%';
+      s.style.animationDelay = (Math.random() * 3) + 's'; sky.appendChild(s);
+    }
+    for (let i = 0; i < 30; i++) {
+      const f = document.createElement('div'); f.className = 'flake';
+      f.style.left = Math.random() * 100 + '%';
+      const z = 3 + Math.random() * 5; f.style.width = f.style.height = z + 'px';
+      f.style.animationDuration = (5 + Math.random() * 6) + 's'; f.style.animationDelay = (-Math.random() * 10) + 's';
+      sky.appendChild(f);
+    }
+  })();
+
+  // ===== タイトル画面(まき と 単元の いちらん) =====
+  $('heroArt').innerHTML = `<div class="ninja">${NINJA_SVG}</div><div class="oni">${oniSVG('akaoni', 'normal')}</div><div class="oni" style="height:84%;animation-delay:.6s">${oniSVG('karakasa', 'normal')}</div>`;
+  const BADGE = ['#d4ffe4', '#bfe8ff', '#ffd6e8', '#ffe9a8', '#e4d4ff'];
+
+  function unitStatus(u) {
+    const r = uRec(u);
+    let h = '<div class="level-scrolls">';
+    for (let k = 0; k < 3; k++) h += scrollSVG(k < r.s);
+    return h + (r.p ? `<span class="gold">${scrollSVG(true, true)}</span>` : '') + '</div>';
+  }
+  function renderHome() {
+    setBg(0);
+    const passed = UNITS.filter(u => uRec(u).p).length;
+    $('scrollTotal').innerHTML = `${scrollSVG(true, true)} めんきょ ${passed} / ${UNITS.length}`;
+    const seen = ONI_ORDER.filter(id => save.z[id]).length;
+    $('zukanBtn').textContent = `👹 ずかん ${seen} / ${ONI_ORDER.length}`;
+    let h = '';
+    BOOKS.forEach((b, bi) => {
+      h += `<div class="book"><div class="book-h"><span>まき${bi + 1}</span> ${R(b.name)} ${save.b[b.id] ? '👑' : ''}</div>`;
+      for (const i of b.units) {
+        const u = UNITS[i], open = unitOpen(i);
+        const right = !u.built ? '<div class="soon">じゅんびちゅう</div>' : open ? unitStatus(u) : '<div class="lock">🔒</div>';
+        h += `<button class="level-btn${open ? '' : ' locked'}" data-unit="${i}">
+          <div class="level-badge" style="background:${BADGE[bi]}">${u.no}</div>
+          <div class="level-info"><div class="level-name">${R(u.name)}</div></div>${right}</button>`;
+      }
+      const built = b.units.every(i => UNITS[i].built);
+      if (built) {
+        const open = bookOpen(b);
+        h += `<button class="level-btn boss-row${open ? '' : ' locked'}" data-book="${bi}">
+          <div class="boss-face">${oniSVG(b.boss, 'normal')}</div>
+          <div class="level-info"><div class="level-name">まきの ボス</div><div class="level-desc">${open ? R(ONI[b.boss].name) : 'めんきょかいでんを 3つ とると あらわれる'}</div></div>
+          ${save.b[b.id] ? '<div class="lock">👑</div>' : open ? '<div class="lock">⚔️</div>' : '<div class="lock">🔒</div>'}</button>`;
+      }
+      h += '</div>';
+    });
+    const legacyRow = (l, i) => `<button class="level-btn" data-legacy="${i}">
+      <div class="level-badge" style="background:${l.color}">${l.omake ? '★' : i + 1}</div>
+      <div class="level-info"><div class="level-name">${l.name}</div><div class="level-desc">${l.desc}</div></div>
+      <div class="cnt">${save.L[l.id] ? `クリア ${save.L[l.id]}` : ''}</div></button>`;
+    h += `<div class="book dojo"><div class="book-h">どうじょう(いままでの しゅぎょう)</div>${LEGACY.filter(l => !l.omake).map(legacyRow).join('')}</div>`;
+    h += `<div class="book omake"><div class="book-h">おまけ(2ねんせいの ないよう)</div>${LEGACY.map((l, i) => l.omake ? legacyRow(l, i) : '').join('')}</div>`;
+    $('levelList').innerHTML = h;
+  }
+  $('levelList').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    sfx.button();
+    if (b.dataset.unit !== undefined) {
+      const i = +b.dataset.unit, u = UNITS[i];
+      if (!u.built) return toast('この しゅぎょうは じゅんびちゅう だよ');
+      if (!unitOpen(i)) return openModal('まえの しゅぎょうで めんきょかいでんを とると ひらくよ!', null);
+      openUnit(i);
+    } else if (b.dataset.book !== undefined) {
+      const bk = BOOKS[+b.dataset.book];
+      if (!bookOpen(bk)) return openModal('この まきの めんきょかいでんを 3つ ぜんぶ とると、ボスが あらわれるよ!', null);
+      startStage({ mode: 'boss', book: +b.dataset.book });
+    } else if (b.dataset.legacy !== undefined) {
+      startStage({ mode: 'legacy', level: +b.dataset.legacy });
+    }
+  });
+
+  // ===== 単元の 画面 =====
+  let curUnit = 0;
+  function openUnit(i) {
+    curUnit = i;
+    const u = UNITS[i], r = uRec(u), bk = bookOf(i), bi = BOOKS.indexOf(bk);
+    setBg(bk.bg);
+    $('unitBook').innerHTML = `まき${bi + 1} ${R(bk.name)}`;
+    $('unitArt').innerHTML = u.enemies.slice(0, 3).map((id, k) => `<div class="oni" style="animation-delay:${k * 0.4}s">${oniSVG(id, 'normal')}</div>`).join('');
+    $('unitName').innerHTML = `<span class="no">${u.no}</span>${R(u.name)}`;
+    $('unitGoal').innerHTML = R(u.goal);
+    $('unitScrolls').innerHTML = unitStatus(u) + `<div class="sc-note">しゅぎょうを 3かい クリアすると テストが うけられるよ</div>`;
+    const canTest = r.s >= 3 || r.p;
+    $('testBtn').classList.toggle('locked', !canTest);
+    $('testBtn').innerHTML = r.p ? 'めんきょかいでん ごうかく!(もういちど うける)' : 'めんきょかいでん テスト<small>10もん・ヒントなし</small>';
+    show('unit');
+  }
+  $('trainBtn').addEventListener('click', () => { sfx.button(); startStage({ mode: 'train', unit: curUnit }); });
+  $('testBtn').addEventListener('click', () => {
+    sfx.button();
+    const r = uRec(UNITS[curUnit]);
+    if (r.s < 3 && !r.p) return openModal('しゅぎょうを 3かい クリアして まきものを 3つ あつめると、テストが うけられるよ!', null);
+    startStage({ mode: 'test', unit: curUnit });
+  });
+  $('unitBack').addEventListener('click', () => { renderHome(); show('home'); });
+
+  // ===== たたかい(ステージ) =====
+  // plan: でてくる てきの じゅんばん [{id, hp}]
+  const st = { cfg: null, plan: [], ei: 0, hp: 0, probs: [], qi: 0, hintLeft: 2, hintStep: 0, input: '', sel: new Set(), busy: false, miss: 0, results: [], tried: false };
+
+  function pickEnemies(pool, n) {
+    const out = [];
+    for (let i = 0; i < n; i++) { let id; do { id = pick(pool); } while (i && id === out[i - 1] && pool.length > 1); out.push(id); }
+    return out;
+  }
+  function startStage(cfg) {
+    st.cfg = cfg; st.ei = 0; st.qi = 0; st.miss = 0; st.results = [];
+    let label, gens, bg;
+    if (cfg.mode === 'train' || cfg.mode === 'test') {
+      const u = UNITS[cfg.unit], n = cfg.mode === 'train' ? 5 : 10;
+      st.plan = pickEnemies(u.enemies, n).map(id => ({ id, hp: 1 }));
+      gens = u.gens; bg = bookOf(cfg.unit).bg;
+      label = `${u.no}. ${R(u.name)}` + (cfg.mode === 'test' ? ' <span class="test-tag">テスト</span>' : '');
+    } else if (cfg.mode === 'boss') {
+      const b = BOOKS[cfg.book], pool = b.units.flatMap(i => UNITS[i].enemies);
+      st.plan = pickEnemies(pool, 2).map(id => ({ id, hp: 1 })).concat([{ id: b.boss, hp: b.bossHp, boss: true }]);
+      gens = b.units.flatMap(i => UNITS[i].gens); bg = b.bg;
+      label = `まき${cfg.book + 1} ボスせん`;
+    } else {
+      const l = LEGACY[cfg.level], bid = pick(l.boss);
+      st.plan = pickEnemies(l.enemies, 9).map(id => ({ id, hp: 1 })).concat([{ id: bid, hp: ONI[bid].boss, boss: true }]);
+      gens = legacyGens(l); bg = l.bg;
+      label = `${l.omake ? 'おまけ' : 'どうじょう'} ${l.name}`;
+    }
+    const total = st.plan.reduce((s, p) => s + p.hp, 0);
+    st.probs = makeProblems(gens, total);
+    st.hintLeft = cfg.mode === 'test' ? 0 : 2;
+    $('lvLabel').innerHTML = label;
+    setBg(bg);
+    show('play');
+    nextQuestion(true);
+  }
+  const cur = () => st.plan[st.ei];
+  const P = () => st.probs[st.qi];
+
+  function renderProgress() {
+    $('progress').innerHTML = st.plan.map((e, i) => {
+      if (e.boss) return `<div class="boss-pip${i < st.ei ? ' done' : ''}">👹</div>`;
+      const r = st.results[i];
+      return `<div class="pip">${r === 'miss' ? PIP_MISS : i < st.ei ? PIP_DONE : PIP_TODO}</div>`;
+    }).join('');
+  }
+  function renderHP() {
+    const el = $('hp'), e = cur();
+    if (!e.boss) { el.classList.remove('show'); return; }
+    let h = 'ボス';
+    for (let i = 0; i < e.hp; i++) h += `<div class="seg${i < st.hp ? '' : ' empty'}"></div>`;
+    el.innerHTML = h; el.classList.add('show');
+  }
+  function setOni(face, anim) {
+    const o = ONI[cur().id];
+    $('oniWrap').innerHTML = `<div class="oni ${o.size || 's'} ${anim || ''}">${oniSVG(cur().id, face)}</div>`;
+  }
+  function say(text, ms = 1300) {
+    const b = $('bubble'); b.textContent = text; b.classList.add('show');
+    clearTimeout(say.t); say.t = setTimeout(() => b.classList.remove('show'), ms);
+  }
+
+  function nextQuestion(newEnemy) {
+    st.input = ''; st.sel = new Set(); st.busy = false; st.hintStep = 0; st.tried = false;
+    renderProblem();
+    renderProgress();
+    renderHint();
+    if (newEnemy) {
+      const e = cur();
+      if (e.boss) {
+        st.hp = e.hp; st.busy = true;
+        setOni('normal', 'boss-enter');
+        const bn = $('banner');
+        bn.textContent = e.id === 'enma' ? 'えんまだいおうが あらわれた!' : 'ボスが あらわれた!';
+        bn.classList.remove('show'); void bn.offsetWidth; bn.classList.add('show');
+        sfx.boss();
+        setTimeout(() => { say(e.id === 'enma' ? 'わしに かてるかな?' : 'かかってこい!', 1600); st.busy = false; }, 900);
+      } else {
+        st.hp = 1;
+        setOni('normal', 'enter');
+      }
+    } else setOni('normal', '');
+    renderHP();
+  }
+
+  // ----- 問題を 画面に だす -----
+  function renderProblem() {
+    const p = P();
+    const play = $('play');
+    play.classList.toggle('compact', !!(p.text || p.visual));
+    $('message').textContent = ''; $('message').className = 'message';
+    $('qText').innerHTML = p.text || '';
+    $('qVisual').innerHTML = p.visual || '';
+    let eqH = '', ansH = '';
+    if (p.eq) {
+      eqH = p.eq.map(t => t === '?' ? '<div class="answer-box" id="answerBox"></div>' : /^[+−=]$/.test(t) ? `<span class="op">${t}</span>` : `<span class="num">${t}</span>`).join('');
+    } else if (p.type === 'input') {
+      ansH = `<span>こたえ</span><div class="answer-box" id="answerBox"></div><span>${R(p.suffix || '')}</span>`;
+    }
+    const q = $('qEq');
+    q.innerHTML = eqH; q.style.display = eqH ? '' : 'none';
+    q.classList.toggle('long', !!p.eq && (p.eq.length > 5 || p.answer >= 20));
+    $('ansRow').innerHTML = ansH; $('ansRow').style.display = ansH ? '' : 'none';
+    $('keypad').style.display = p.type === 'input' ? '' : 'none';
+    $('tapGo').style.display = p.type === 'tapN' ? '' : 'none';
+    const ch = $('choices');
+    if (p.type === 'choice') {
+      ch.className = 'choices ' + (p.choiceCls || '');
+      ch.innerHTML = p.choices.map((c, i) => `<button class="choice" data-i="${i}">${c}</button>`).join('');
+      ch.style.display = '';
+    } else { ch.innerHTML = ''; ch.style.display = 'none'; }
+    if (p.type === 'input') renderInput();
+  }
+  function renderInput() {
+    const box = $('answerBox'); if (!box) return;
+    box.textContent = st.input || '?';
+    box.classList.toggle('filled', st.input !== '');
+    $('goKey').disabled = st.input === '';
+  }
+
+  // ----- ヒント(1ステージ 2かいまで。テストは なし) -----
+  function renderHint(content) {
+    const area = $('hintArea');
+    if (st.cfg.mode === 'test') { area.innerHTML = '<div class="hint-none">テストは ヒント なし!</div>'; return; }
+    const p = P();
+    let btn;
+    if (st.hintLeft <= 0) btn = '<div class="hint-none">ヒントは もう つかえないよ</div>';
+    else if (st.hintStep >= p.hints.length) btn = '';
+    else btn = `<button class="hint-btn" id="hintBtn">${st.hintStep ? 'つぎの ヒント' : 'ヒントを みる'}(のこり ${st.hintLeft})</button>`;
+    area.innerHTML = (content ? `<div class="hint-box">${content}</div>` : '') + btn;
+    const hb = $('hintBtn');
+    if (hb) hb.addEventListener('click', () => {
+      if (st.busy) return;
+      st.hintLeft--; sfx.button();
+      const c = p.hints[st.hintStep++];
+      renderHint(c);
+    });
+  }
+
+  // ----- こたえる -----
+  function press(k) {
+    if (st.busy || P().type !== 'input') return;
+    if (k === 'del') { sfx.del(); st.input = st.input.slice(0, -1); }
+    else if (k === 'go') { if (st.input !== '') judge(parseInt(st.input, 10) === P().answer); return; }
+    else if (st.input.length < 2) { sfx.tap(); st.input = (st.input === '0' ? '' : st.input) + k; }
+    const box = $('answerBox'); if (box) box.classList.remove('wrong');
+    renderInput();
+  }
+  (function buildKeypad() {
+    const pad = $('keypad');
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'go'].forEach(k => {
+      const b = document.createElement('button');
+      b.className = 'key' + (k === 'del' ? ' del' : k === 'go' ? ' go' : '');
+      b.textContent = k === 'del' ? 'けす' : k === 'go' ? 'こたえる' : k;
+      if (k === 'go') b.id = 'goKey';
+      b.addEventListener('click', () => press(k));
+      pad.appendChild(b);
+    });
+  })();
+  $('choices').addEventListener('click', (e) => {
+    const b = e.target.closest('.choice'); if (!b || st.busy || b.disabled) return;
+    sfx.tap();
+    const ok = +b.dataset.i === P().answer;
+    b.classList.add(ok ? 'right' : 'wrongc');
+    if (!ok && st.cfg.mode !== 'test') b.disabled = true;
+    judge(ok);
+  });
+  $('qVisual').addEventListener('click', (e) => {
+    const b = e.target.closest('.lu'); if (!b || st.busy) return;
+    const p = P(), i = +b.dataset.i;
+    if (p.type === 'tap1') { sfx.tap(); b.classList.add('sel'); judge(i === p.answer, b); }
+    else if (p.type === 'tapN') { sfx.tap(); st.sel.has(i) ? st.sel.delete(i) : st.sel.add(i); b.classList.toggle('sel'); }
+  });
+  $('tapGo').addEventListener('click', () => {
+    const p = P(); if (st.busy || p.type !== 'tapN') return;
+    if (!st.sel.size) return toast('おばけを タップしてから おしてね');
+    const ok = st.sel.size === p.answer.length && p.answer.every(i => st.sel.has(i));
+    judge(ok);
+  });
+
+  const LAUGH_LINES = ['ガハハ!', 'よわいのう〜', 'まだまだじゃ!', 'ハズレ〜'];
+  const ENMA_LINES = ['ふははは!', 'あまいわ!', 'じごくへ おちろ〜'];
+  function showRightAnswer() {
+    const p = P();
+    if (p.type === 'input') { const box = $('answerBox'); if (box) { box.textContent = p.answer; box.classList.add('shown'); } }
+    if (p.type === 'choice') { const b = $('choices').querySelector(`[data-i="${p.answer}"]`); if (b) b.classList.add('right'); }
+    if (p.type === 'tap1' || p.type === 'tapN') {
+      const ans = Array.isArray(p.answer) ? p.answer : [p.answer];
+      $('qVisual').querySelectorAll('.lu').forEach(b => { b.classList.remove('sel'); if (ans.includes(+b.dataset.i)) b.classList.add('ans'); });
+    }
+  }
+
+  function judge(ok, tapped) {
+    const box = $('answerBox');
+    if (ok) {
+      st.busy = true;
+      if (box) box.classList.add('right');
+      $('message').textContent = pick(['せいかい!', 'すごい!', 'やったね!', 'おみごと!']);
+      $('message').className = 'message good';
+      const sh = $('shuriken');
+      sh.classList.remove('fly'); void sh.offsetWidth; sh.classList.add('fly');
+      sfx.throw(); sfx.correct();
+      const e = cur(), finalHit = st.hp <= 1;
+      setTimeout(() => {
+        st.hp--; renderHP();
+        if (!finalHit) { sfx.bossHit(); setOni('oops', 'hurt'); say(pick(['いたた!', 'ぐぬぬ…', 'やるな!'])); }
+        else {
+          e.boss ? sfx.bossDown() : sfx.hit();
+          setOni('oops', 'hit');
+          say(e.boss ? (e.id === 'enma' ? 'まいった… おぬしの かちじゃ' : 'まいった〜!') : 'まいった〜', e.boss ? 1700 : 1300);
+          save.z[e.id] = (save.z[e.id] || 0) + 1; writeSave();
+          st.results[st.ei] = 'ok';
+        }
+      }, 330);
+      setTimeout(() => {
+        sh.classList.remove('fly');
+        st.qi++;
+        if (!finalHit) return nextQuestion(false);
+        st.ei++;
+        if (st.ei >= st.plan.length) finishStage(); else nextQuestion(true);
+      }, finalHit && e.boss ? 1800 : 1300);
+      return;
+    }
+    // まちがい
+    try { navigator.vibrate && navigator.vibrate(120); } catch (er) {}
+    sfx.wrong();
+    setOni('laugh', 'laugh');
+    const o = ONI[cur().id];
+    say(pick(cur().id === 'enma' ? ENMA_LINES : (o.lines || LAUGH_LINES)));
+    if (box) { box.classList.remove('wrong'); void box.offsetWidth; box.classList.add('wrong'); }
+    if (st.cfg.mode === 'test') {
+      // テスト: 1かいで おわり。こたえを みせて つぎへ
+      st.busy = true; st.miss++; st.results[st.ei] = 'miss';
+      $('message').innerHTML = R('ざんねん! こたえは これだよ'); $('message').className = 'message bad';
+      showRightAnswer();
+      setTimeout(() => {
+        st.qi++; st.ei++;
+        if (st.ei >= st.plan.length) finishStage(); else nextQuestion(true);
+      }, 2200);
+      return;
+    }
+    $('message').textContent = 'おしい! もういちど'; $('message').className = 'message bad';
+    st.input = ''; renderInput();
+    if (P().type === 'tapN' || P().type === 'tap1') {
+      st.sel = new Set();
+      setTimeout(() => $('qVisual').querySelectorAll('.lu.sel').forEach(b => b.classList.remove('sel')), 400);
+    }
+  }
+
+  // ===== ステージの おわり =====
+  function finishStage() {
+    const c = st.cfg;
+    let title = 'みんな たいじした!', sub = '', note = '', art = scrollSVG(true), good = true;
+    save.c++;
+    if (c.mode === 'train') {
+      const u = UNITS[c.unit], r = uRec(u);
+      if (r.s < 3) { r.s++; sub = `まきものを てにいれた!<br>(${r.s} / 3)`; } else sub = 'まきものは ぜんぶ あつまって いるよ!';
+      if (r.s === 3 && !r.p) note = 'めんきょかいでん テストに ちょうせん できるよ!';
+    } else if (c.mode === 'test') {
+      const u = UNITS[c.unit], r = uRec(u), score = 10 - st.miss;
+      if (st.miss === 0) {
+        const first = !r.p; r.p = true;
+        title = 'めんきょかいでん!'; art = scrollSVG(true, true);
+        sub = `10もん ぜんぶ せいかい!<br>${R(u.name)} ごうかく!`;
+        const nxt = UNITS[c.unit + 1];
+        if (first && nxt) note = nxt.built ? `つぎの しゅぎょう「${R(nxt.name)}」が ひらいた!` : 'つぎの しゅぎょうは じゅんびちゅう だよ';
+        const bk = bookOf(c.unit);
+        if (first && bookOpen(bk) && !save.b[bk.id]) note += '<br>まきの ボスが あらわれた!';
+      } else {
+        good = false;
+        title = 'あと すこし!'; art = `<div class="score">${score}<small> / 10</small></div>`;
+        sub = 'ぜんぶ せいかいで ごうかく だよ。<br>しゅぎょうを して また ちょうせんしよう!';
+      }
+    } else if (c.mode === 'boss') {
+      const b = BOOKS[c.book];
+      title = `まき${c.book + 1} クリア!`; art = '<div class="crown">👑</div>';
+      sub = `${R(ONI[b.boss].name)}を たおした!`;
+      save.b[b.id] = true;
+    } else {
+      const l = LEGACY[c.level];
+      save.L[l.id] = (save.L[l.id] || 0) + 1;
+      sub = `${l.name} クリア!(${save.L[l.id]}かいめ)`;
+    }
+    writeSave();
+    $('clearTitle').innerHTML = title;
+    $('clearScroll').innerHTML = `<div class="big-scroll">${art}</div>`;
+    $('clearSub').innerHTML = sub;
+    $('unlockNote').innerHTML = note;
+    $('clear').classList.toggle('fail', !good);
+    show('clear');
+    if (good) { (c.mode === 'test' ? sfx.pass : sfx.clear)(); if (c.mode === 'train') sfx.scroll(); confetti(); } else sfx.fail();
+  }
+  function confetti() {
+    const colors = ['#ffcc33', '#ff6b4a', '#4ad0a8', '#bfe8ff', '#ffd6e8'];
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement('div'); c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw'; c.style.background = colors[i % colors.length];
+      c.style.animationDuration = (1.8 + Math.random() * 1.6) + 's'; c.style.animationDelay = (Math.random() * 0.6) + 's';
+      document.body.appendChild(c); setTimeout(() => c.remove(), 4200);
+    }
+  }
+  function backFromStage() {
+    const c = st.cfg;
+    if (c.mode === 'train' || c.mode === 'test') openUnit(c.unit);
+    else { renderHome(); show('home'); }
+  }
+  $('againBtn').addEventListener('click', () => startStage(st.cfg));
+  $('homeBtn').addEventListener('click', backFromStage);
+  $('backBtn').addEventListener('click', () => openModal('とちゅうで やめて もどる?', backFromStage));
+
+  // ===== ずかん =====
+  function renderZukan() {
+    const seen = ONI_ORDER.filter(id => save.z[id]).length;
+    $('zukanTitle').textContent = `ようかいずかん ${seen} / ${ONI_ORDER.length}`;
+    $('zukanGrid').innerHTML = ONI_ORDER.map(id => {
+      const o = ONI[id], c = save.z[id] || 0;
+      return `<div class="zcard${c ? '' : ' unseen'}${o.boss ? ' boss' : ''}">
+        <div class="pic">${oniSVG(id, 'normal')}</div>
+        <div class="nm">${c ? o.name : '???'}${o.boss ? '<br>(ボス)' : ''}</div>
+        <div class="ct">${c ? `たおした かず ${c}` : 'まだ あっていない'}</div></div>`;
+    }).join('');
+  }
+  $('zukanBtn').addEventListener('click', () => { sfx.button(); renderZukan(); show('zukan'); });
+  $('zukanBack').addEventListener('click', () => { renderHome(); show('home'); });
+
+  // ===== おうちのひと せってい(ながおしで ひらく) =====
+  (function setupHold() {
+    const btn = $('parentBtn');
+    let timer = null, opened = false;
+    const start = (e) => { e.preventDefault(); opened = false; btn.classList.add('holding');
+      timer = setTimeout(() => { opened = true; btn.classList.remove('holding'); openSettings(); }, 1200); };
+    const cancel = () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (btn.classList.contains('holding') && !opened) toast('おうちのひとは ボタンを ながおし してね');
+      btn.classList.remove('holding');
+    };
+    btn.addEventListener('pointerdown', start);
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, cancel));
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  })();
+  const builtUnits = () => UNITS.filter(u => u.built);
+  function renderSettings() {
+    $('unlockSeg').innerHTML = builtUnits().map(u => `<button data-u="${u.no}" class="${save.ul === u.no ? 'on' : ''}">${u.no}</button>`).join('');
+    $('scrollRows').innerHTML = builtUnits().map(u => {
+      const r = uRec(u);
+      return `<div class="lv-row"><div class="nm">${u.no}. ${R(u.name)}</div>
+        <div class="stepper"><button data-l="${u.no - 1}" data-d="-1">−</button><div class="v">${r.s}</div><button data-l="${u.no - 1}" data-d="1">+</button></div>
+        <button class="pass${r.p ? ' on' : ''}" data-p="${u.no - 1}">${r.p ? '合格' : '未合格'}</button></div>`;
+    }).join('');
+    $('exportCode').value = exportCode();
+  }
+  function openSettings() {
+    renderSettings();
+    $('copyResult').textContent = ''; $('importResult').textContent = ''; $('importCode').value = '';
+    show('settings');
+  }
+  $('unlockSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    save.ul = +b.dataset.u; writeSave(); renderSettings();
+  });
+  $('scrollRows').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.p !== undefined) { const r = uRec(UNITS[+b.dataset.p]); r.p = !r.p; }
+    else { const r = uRec(UNITS[+b.dataset.l]); r.s = Math.max(0, Math.min(3, r.s + (+b.dataset.d))); }
+    writeSave(); renderSettings();
+  });
+  $('copyBtn').addEventListener('click', () => {
+    const ta = $('exportCode');
+    const done = (ok) => { const r = $('copyResult'); r.textContent = ok ? 'コピーしました。メモ帳などに貼り付けて保存してください。' : 'コピーできませんでした。上のコードを長押しして選択・コピーしてください。'; r.className = 'result ' + (ok ? 'ok' : 'ng'); };
+    const fallback = () => { try { ta.select(); done(document.execCommand('copy')); } catch (e) { done(false); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(() => done(true), fallback);
+    else fallback();
+  });
+  $('importBtn').addEventListener('click', () => {
+    const r = $('importResult');
+    let data;
+    try { data = importCode($('importCode').value); }
+    catch (e) { r.textContent = 'コードが正しくありません。「NT3-」から最後までコピーできているか確認してください。'; r.className = 'result ng'; return; }
+    openModal('いまの記録を、このコードの記録に置きかえますか?', () => {
+      save = data; writeSave(); renderSoundBtns(); renderSettings();
+      r.textContent = '読み込みました!'; r.className = 'result ok';
+    });
+  });
+  $('resetBtn').addEventListener('click', () => {
+    openModal('巻物・合格・ボス・道場・ずかんの記録を すべて消しますか?(元に戻せません)', () => {
+      const m = save.m; save = freshSave(); save.m = m; writeSave(); renderSettings();
+    });
+  });
+  $('settingsBack').addEventListener('click', () => { renderHome(); show('home'); });
+
+  // ===== おと ON/OFF =====
+  function renderSoundBtns() {
+    ['soundBtnHome', 'soundBtnPlay'].forEach(id => { const b = $(id); b.textContent = save.m ? '🔊' : '🔇'; b.classList.toggle('off', !save.m); });
+  }
+  ['soundBtnHome', 'soundBtnPlay'].forEach(id => $(id).addEventListener('click', () => {
+    save.m = !save.m; writeSave(); renderSoundBtns(); if (save.m) sfx.button();
+  }));
+  window.__NT = { st, P };   // 動作確認(テスト)用
+  $('shuriken').innerHTML = SHURIKEN_SVG;
+  renderSoundBtns();
+  writeSave();
+  renderHome();
+})();
