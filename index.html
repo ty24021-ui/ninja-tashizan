@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1b1640">
 <title>にんじゃ さんすう</title>
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body class="bg0">
 
@@ -66,9 +69,11 @@
       <div class="pill" id="scrollTotal"></div>
       <button class="pill" id="zukanBtn"></button>
       <button class="pill review" id="reviewBtn"></button>
+      <button class="pill stamp" id="stampBtn"></button>
     </div>
   </div>
   <div class="levels" id="levelList"></div>
+  <div class="bnote" id="backupNote" style="display:none">おうちのひとへ: きろくの ひかえを とりましょう</div>
   <div class="footer-row"><button class="hold-btn" id="parentBtn"><div class="fill"></div><span>⚙ おうちのひと(ながおし)</span></button></div>
 </section>
 
@@ -129,6 +134,17 @@
   </div>
 </section>
 
+<!-- スタンプカレンダー -->
+<section class="screen" id="stamp">
+  <div class="topbar">
+    <button class="back-btn" id="stampBack" aria-label="もどる">←</button>
+    <div class="lv">📅 スタンプカレンダー</div>
+  </div>
+  <div class="cal-nav"><button id="calPrev">◀</button><div id="calTitle"></div><button id="calNext">▶</button></div>
+  <div class="cal" id="calGrid"></div>
+  <div class="cal-info" id="calInfo"></div>
+</section>
+
 <!-- ずかん -->
 <section class="screen" id="zukan">
   <div class="topbar">
@@ -155,6 +171,12 @@
       <button class="sbtn gray" id="statsReset">成績だけをリセット</button>
     </div>
     <div class="sec">
+      <h3>1日のしゅぎょう</h3>
+      <p class="note">1日の目安の回数(しゅぎょう・テスト・ボスなど、クリアした回数)です。目安に届くとスタンプカレンダーに金のスタンプが押されます。</p>
+      <div class="seg-row" id="goalSeg"></div>
+      <div class="lv-row"><div class="nm">目安に届いたら、その日は遊べないようにする</div><button class="pass" id="lockBtn"></button></div>
+    </div>
+    <div class="sec">
       <h3>印刷用の確認テスト</h3>
       <p class="note">選んだ単元の問題を10問、プリントにします。時計の単元では「針をかく」問題になります。2ページ目は答え(おうちの人用)です。スマホでは印刷画面から「PDFに保存」もできます。</p>
       <select id="printUnit" class="psel"></select>
@@ -173,11 +195,12 @@
     <div class="sec">
       <h3>引き継ぎコード(機種変更・別のブラウザ用)</h3>
       <p class="note">このコードをメモやLINEなどに保存しておき、新しい環境で「コードを読み込む」に貼り付けると、巻物・合格・ボス・道場・ずかん・音の設定を引き継げます。</p>
+      <p class="note" id="protectInfo"></p>
       <textarea class="code" id="exportCode" readonly></textarea>
-      <div class="sbtn-row"><button class="sbtn" id="copyBtn">コードをコピー</button></div>
+      <div class="sbtn-row"><button class="sbtn" id="copyBtn">コードをコピー</button><button class="sbtn" id="fileSaveBtn">ファイルに保存</button></div>
       <div class="result" id="copyResult"></div>
       <textarea class="code" id="importCode" placeholder="ここに引き継ぎコードを貼り付け"></textarea>
-      <div class="sbtn-row"><button class="sbtn" id="importBtn">コードを読み込む</button></div>
+      <div class="sbtn-row"><button class="sbtn" id="importBtn">コードを読み込む</button><label class="sbtn gray fl">ファイルから読み込む<input type="file" id="fileLoad" accept=".txt,text/plain" hidden></label></div>
       <div class="result" id="importResult"></div>
     </div>
     <div class="sec">
@@ -199,11 +222,11 @@
 </div>
 
 <!-- プログラム(読みこむ じゅんばんが だいじ) -->
-<script src="js/util.js?v=8"></script>
-<script src="js/art-oni.js?v=8"></script>
-<script src="js/art-yokai.js?v=8"></script>
-<script src="js/art-items.js?v=8"></script>
-<script src="js/units.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
+<script src="js/util.js?v=9"></script>
+<script src="js/art-oni.js?v=9"></script>
+<script src="js/art-yokai.js?v=9"></script>
+<script src="js/art-items.js?v=9"></script>
+<script src="js/units.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>

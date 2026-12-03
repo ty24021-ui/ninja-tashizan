@@ -575,3 +575,24 @@ ruby rt { font-size: 0.5em; font-weight: 700; opacity: .9; }
   .pvis .lineup .lu { width: 34px; height: 44px; }
   .pvis .tensones .bd svg { width: 15px; height: 44px; } .pvis .tensones .on svg { height: 44px; }
 }
+
+/* スタンプ・1日の しゅぎょう・ひかえ */
+.pill.stamp { background: rgba(255,204,51,.2); border: 2px solid rgba(255,204,51,.7); }
+.bnote { text-align: center; font-size: 12px; color: #ffcf9a; padding: 4px; }
+.daily { color: var(--gold); font-size: 20px; }
+.daily-sub { font-size: 15px; opacity: .85; }
+.cal-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 12px 0 8px; font-size: 20px; }
+.cal-nav button { width: 44px; height: 44px; border-radius: 12px; background: var(--card-strong); font-size: 18px; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cw { text-align: center; font-size: 12px; opacity: .7; }
+.cd { aspect-ratio: 1; background: rgba(255,255,255,.08); border-radius: 8px; position: relative; }
+.cd.empty { background: none; }
+.cd.today { outline: 2px solid var(--gold); }
+.cd .dn { position: absolute; top: 2px; left: 5px; font-size: 11px; opacity: .8; }
+.cd .st svg { position: absolute; inset: 14% 10% 4% 10%; width: 80%; height: 80%; }
+.cal-info { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: 17px; }
+.cal-info b { color: var(--gold); font-size: 24px; }
+.cal-info .cl { font-size: 12px; opacity: .8; display: flex; align-items: center; gap: 4px; }
+.cal-info .cl svg { width: 18px; height: 18px; }
+.sbtn.fl { display: inline-flex; align-items: center; }
+#protectInfo b.ok { color: var(--accent2); } #protectInfo b.ng { color: #ffb4a3; }

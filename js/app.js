@@ -9,7 +9,8 @@
   // u: 単元ごとの {s: 巻物の数, p: 免許皆伝に 合格したか}
   // b: 巻の ボスを たおしたか  L: 道場の クリア回数  z: ずかん  m: 音  ul: 設定で 開けた 単元
   const SAVE_KEY = 'ninja-tashizan-v1';
-  const freshSave = () => ({ v: 3, u: {}, b: {}, L: {}, z: {}, c: 0, m: true, ul: 1, s: {} });
+  // d: ひにちごとの クリア回数  g: 1日の めやす(0=なし)  lk: めやすで とめる  bk: さいごに ひかえを とった日
+  const freshSave = () => ({ v: 3, u: {}, b: {}, L: {}, z: {}, c: 0, m: true, ul: 1, s: {}, d: {}, g: 3, lk: false, bk: '' });
   function normalize(d) {
     const s = freshSave();
     if (!d || typeof d !== 'object') return s;
@@ -28,6 +29,13 @@
       for (const b of BOOKS) if (d.b && d.b[b.id]) s.b[b.id] = true;
       for (const l of LEGACY) if (d.L && d.L[l.id] > 0) s.L[l.id] = d.L[l.id] | 0;
       if (typeof d.ul === 'number') s.ul = Math.max(1, Math.min(UNITS.length, d.ul | 0));
+      if (d.d && typeof d.d === 'object') {
+        const keys = Object.keys(d.d).filter(k => /^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-400);
+        for (const k of keys) s.d[k] = Math.max(0, d.d[k] | 0);
+      }
+      if ([0, 3, 5, 10].includes(d.g)) s.g = d.g;
+      s.lk = !!d.lk;
+      if (typeof d.bk === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.bk)) s.bk = d.bk;
       if (d.s && typeof d.s === 'object') for (const [k, r] of Object.entries(d.s)) {
         if (/^u\d\d:\d+$/.test(k) && Array.isArray(r)) s.s[k] = [r[0] | 0, r[1] | 0, String(r[2] || '').replace(/[^01]/g, '').slice(-5)];
       }
@@ -37,6 +45,26 @@
   let save;
   try { save = normalize(JSON.parse(localStorage.getItem(SAVE_KEY))); } catch (e) { save = freshSave(); }
   const writeSave = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+  // ===== ひにち =====
+  const dayKey = (dt = new Date()) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  const today = () => save.d[dayKey()] || 0;
+  const daysSince = (key) => key ? Math.floor((new Date(dayKey()) - new Date(key)) / 86400000) : 9999;
+  function streak() {   // れんぞくで しゅぎょうした 日数(きょう まだなら きのうまで)
+    let n = 0; const dt = new Date();
+    if (!save.d[dayKey(dt)]) dt.setDate(dt.getDate() - 1);
+    while (save.d[dayKey(dt)]) { n++; dt.setDate(dt.getDate() - 1); }
+    return n;
+  }
+  const goalDone = () => save.g > 0 && today() >= save.g;
+
+  // ===== きろくを まもる(ブラウザに「けさないで」と おねがい) =====
+  let persisted = null;
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persisted().then(p => p ? true : navigator.storage.persist()).then(p => { persisted = !!p; }).catch(() => { persisted = false; });
+    }
+  } catch (e) {}
+
   const uRec = (u) => save.u[u.id] || (save.u[u.id] = { s: 0, p: false });
 
   const unitOpen = (i) => UNITS[i].built && (i === 0 || i < save.ul || uRec(UNITS[i - 1]).p);
@@ -174,6 +202,9 @@
     $('scrollTotal').innerHTML = `${scrollSVG(true, true)} めんきょ ${passed} / ${UNITS.length}`;
     const seen = ONI_ORDER.filter(id => save.z[id]).length;
     $('zukanBtn').textContent = `👹 ずかん ${seen} / ${ONI_ORDER.length}`;
+    $('stampBtn').innerHTML = save.g > 0 ? `📅 きょう ${Math.min(today(), save.g)}/${save.g}${goalDone() ? ' ✨' : ''}` : `📅 きょう ${today()}`;
+    const played = Object.keys(save.d).length > 0;
+    $('backupNote').style.display = played && daysSince(save.bk) >= 7 ? '' : 'none';
     const wk = weakGens().length;
     $('reviewBtn').textContent = `🔁 にがて ${wk}`;
     $('reviewBtn').classList.toggle('off', !wk);
@@ -257,6 +288,10 @@
     return out;
   }
   function startStage(cfg) {
+    if (save.lk && goalDone()) {
+      openModal(`きょうの しゅぎょうは おしまい! また あした あそぼう`, null);
+      renderHome(); show('home'); return;
+    }
     st.cfg = cfg; st.ei = 0; st.qi = 0; st.miss = 0; st.results = [];
     let label, gens, bg;
     if (cfg.mode === 'train' || cfg.mode === 'test') {
@@ -570,6 +605,9 @@
     const c = st.cfg;
     let title = 'みんな たいじした!', sub = '', note = '', art = scrollSVG(true), good = true;
     save.c++;
+    const k = dayKey(), before = save.d[k] || 0;
+    save.d[k] = before + 1;
+    const justDone = save.g > 0 && before < save.g && save.d[k] >= save.g;
     if (c.mode === 'train') {
       const u = UNITS[c.unit], r = uRec(u);
       if (r.s < 3) { r.s++; sub = `まきものを てにいれた!<br>(${r.s} / 3)`; } else sub = 'まきものは ぜんぶ あつまって いるよ!';
@@ -607,13 +645,17 @@
       save.L[l.id] = (save.L[l.id] || 0) + 1;
       sub = `${l.name} クリア!(${save.L[l.id]}かいめ)`;
     }
+    if (justDone) note += `${note ? '<br>' : ''}<span class="daily">📅 きょうの しゅぎょう たっせい! スタンプ ゲット!</span>`;
+    else if (save.g > 0 && !goalDone()) note += `${note ? '<br>' : ''}<span class="daily-sub">きょうの しゅぎょう ${save.d[k]} / ${save.g}</span>`;
     writeSave();
+    $('againBtn').style.display = save.lk && goalDone() ? 'none' : '';
     $('clearTitle').innerHTML = title;
     $('clearScroll').innerHTML = `<div class="big-scroll">${art}</div>`;
     $('clearSub').innerHTML = sub;
     $('unlockNote').innerHTML = note;
     $('clear').classList.toggle('fail', !good);
     show('clear');
+    if (justDone) setTimeout(() => [1318, 1568, 2093, 2637].forEach((f, i) => tone(f, 0.2, 'sine', 0.2, i * 0.1)), 1200);
     if (good) { (c.mode === 'test' ? sfx.pass : sfx.clear)(); if (c.mode === 'train') sfx.scroll(); confetti(); } else sfx.fail();
   }
   function confetti() {
@@ -633,6 +675,31 @@
   $('againBtn').addEventListener('click', () => startStage(st.cfg));
   $('homeBtn').addEventListener('click', backFromStage);
   $('backBtn').addEventListener('click', () => openModal('とちゅうで やめて もどる?', backFromStage));
+
+  // ===== スタンプカレンダー =====
+  let calMonth = new Date(); calMonth.setDate(1);
+  const STAMP = `<svg viewBox="0 0 40 40"><path d="M20 2 L24 16 L38 20 L24 24 L20 38 L16 24 L2 20 L16 16 Z" fill="#cfd6e6" stroke="#4a5070" stroke-width="1.5"/><circle cx="20" cy="20" r="4" fill="#4a5070"/></svg>`;
+  const STAMP_GOLD = STAMP.replace('#cfd6e6', '#ffcc33').replace('#4a5070', '#8a6400');
+  function renderStamp() {
+    const y = calMonth.getFullYear(), m = calMonth.getMonth();
+    $('calTitle').textContent = `${y}ねん ${m + 1}がつ`;
+    const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), tk = dayKey();
+    let h = ['にち', 'げつ', 'か', 'すい', 'もく', 'きん', 'ど'].map(w => `<div class="cw">${w}</div>`).join('');
+    for (let i = 0; i < first; i++) h += '<div class="cd empty"></div>';
+    for (let d = 1; d <= days; d++) {
+      const k = dayKey(new Date(y, m, d)), n = save.d[k] || 0, full = save.g > 0 ? n >= save.g : n > 0;
+      h += `<div class="cd${k === tk ? ' today' : ''}"><span class="dn">${d}</span>${n ? `<span class="st">${full ? STAMP_GOLD : STAMP}</span>` : ''}</div>`;
+    }
+    $('calGrid').innerHTML = h;
+    const total = Object.values(save.d).filter(n => n > 0).length;
+    $('calInfo').innerHTML = `<div>れんぞく <b>${streak()}</b>にち</div><div>しゅぎょうした ひ <b>${total}</b>にち</div>
+      <div class="cl">${STAMP} しゅぎょうした ひ　${STAMP_GOLD} ${save.g > 0 ? `きょうの しゅぎょう(${save.g}かい) たっせい` : ''}</div>`;
+  }
+  $('stampBtn').addEventListener('click', () => { sfx.button(); calMonth = new Date(); calMonth.setDate(1); renderStamp(); show('stamp'); });
+  $('calPrev').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() - 1); renderStamp(); });
+  $('calNext').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() + 1); renderStamp(); });
+  $('stampBack').addEventListener('click', () => { renderHome(); show('home'); });
+  $('backupNote').addEventListener('click', () => toast('おうちのひとへ: ⚙を ながおし → 「ファイルに保存」'));
 
   // ===== ずかん =====
   function renderZukan() {
@@ -679,6 +746,10 @@
         <button class="pass${r.p ? ' on' : ''}" data-p="${u.no - 1}">${r.p ? '合格' : '未合格'}</button></div>`;
     }).join('');
     $('exportCode').value = exportCode();
+    $('goalSeg').innerHTML = [3, 5, 10, 0].map(g => `<button data-g="${g}" class="${save.g === g ? 'on' : ''}">${g ? g + '回' : 'なし'}</button>`).join('');
+    $('lockBtn').textContent = save.lk ? 'する' : 'しない'; $('lockBtn').classList.toggle('on', save.lk);
+    $('protectInfo').innerHTML = `記録の保護: ${persisted === true ? '<b class="ok">有効</b>(ブラウザが自動で消さないようにしています)' : persisted === false ? '<b class="ng">未許可</b>(ホーム画面に追加して使うと有効になりやすくなります)' : '確認中'}<br>
+      最後に控えを保存した日: ${save.bk ? `${save.bk}(${daysSince(save.bk)}日前)` : 'まだありません'}`;
     renderReport();
   }
   // ----- 成績表 -----
@@ -758,7 +829,24 @@
     else { const r = uRec(UNITS[+b.dataset.l]); r.s = Math.max(0, Math.min(3, r.s + (+b.dataset.d))); }
     writeSave(); renderSettings();
   });
+  $('goalSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; save.g = +b.dataset.g; writeSave(); renderSettings(); });
+  $('lockBtn').addEventListener('click', () => { save.lk = !save.lk; writeSave(); renderSettings(); });
+  const markBackup = () => { save.bk = dayKey(); writeSave(); };
+  $('fileSaveBtn').addEventListener('click', () => {
+    markBackup();
+    const blob = new Blob([`にんじゃ さんすう 引き継ぎコード (${dayKey()})\n${exportCode()}\n`], { type: 'text/plain' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ninja-sansu-${dayKey()}.txt`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    renderSettings();
+    const r = $('copyResult'); r.textContent = 'ファイルを保存しました(ダウンロードフォルダ)。'; r.className = 'result ok';
+  });
+  $('fileLoad').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(t => { const m = t.match(/NT[23]-[A-Za-z0-9+/=]+/); $('importCode').value = m ? m[0] : t; $('importBtn').click(); });
+    e.target.value = '';
+  });
   $('copyBtn').addEventListener('click', () => {
+    markBackup();
     const ta = $('exportCode');
     const done = (ok) => { const r = $('copyResult'); r.textContent = ok ? 'コピーしました。メモ帳などに貼り付けて保存してください。' : 'コピーできませんでした。上のコードを長押しして選択・コピーしてください。'; r.className = 'result ' + (ok ? 'ok' : 'ng'); };
     const fallback = () => { try { ta.select(); done(document.execCommand('copy')); } catch (e) { done(false); } };
@@ -789,6 +877,10 @@
   ['soundBtnHome', 'soundBtnPlay'].forEach(id => $(id).addEventListener('click', () => {
     save.m = !save.m; writeSave(); renderSoundBtns(); if (save.m) sfx.button();
   }));
+  // オフライン用の しくみを とうろく(https で ひらいた ときだけ)
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
   window.__NT = { st, P, solveClock() { const ok = handAngles(P().clock); st.ca.m = ok.m; if (P().clock.mode !== 'minute') st.ca.h = ok.h; drawHands(); }, weakGens };   // 動作確認(テスト)用
   $('shuriken').innerHTML = SHURIKEN_SVG;
   renderSoundBtns();

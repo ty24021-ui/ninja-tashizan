@@ -1,0 +1,16 @@
+{
+  "name": "にんじゃ さんすう",
+  "short_name": "にんじゃさんすう",
+  "description": "鬼や妖怪をたおしながら小学1年生の算数を練習するゲーム",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b1640",
+  "theme_color": "#1b1640",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
