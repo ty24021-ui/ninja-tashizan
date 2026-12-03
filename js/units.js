@@ -58,7 +58,7 @@ const U01 = [
 ];
 
 // ---------- 単元2: なんばんめ ----------
-const LINE_POOL = ['koni_red', 'kappa', 'karakasa', 'chouchin', 'nekomata', 'ittan', 'hitotsume_kozou', 'koni_blue', 'nopperabou', 'koni_yellow'];
+const LINE_POOL = ['koni_red', 'kappa', 'karakasa', 'chouchin', 'nekomata', 'ittan', 'hitotsume_kozou', 'koni_blue', 'nopperabou', 'koni_yellow', 'koni_pink', 'bakezouri', 'tanuki', 'zashikiwarashi', 'ghost_hitodama'];
 const FROM = { L: '{左|ひだり}から', R: '{右|みぎ}から', F: 'まえから', B: 'うしろから', U: '{上|うえ}から', D: '{下|した}から' };
 const idxOf = (dir, k, n) => (dir === 'L' || dir === 'F' || dir === 'U') ? k - 1 : n - k;
 const U02 = [
@@ -591,28 +591,28 @@ const U15 = [
 
 // ---------- 単元の いちらん(15こ。built=false は じゅんびちゅう) ----------
 const UNITS = [
-  { id: 'u01', name: 'なかまづくりと 10までの かず', goal: 'かずを かぞえたり、どちらが おおいか くらべたり しよう', enemies: ['koni_red', 'koni_blue', 'koni_yellow', 'koni_green'], gens: U01 },
-  { id: 'u02', name: 'なんばんめ', goal: '「なんばんめ」と「いくつ」の ちがいを みきわめよう', enemies: ['karakasa', 'chouchin', 'ittan'], gens: U02 },
-  { id: 'u03', name: 'いくつと いくつ', goal: '10を つくる あいぼうを おぼえよう', enemies: ['kappa', 'hitotsume_kozou', 'nopperabou'], gens: U03 },
-  { id: 'u04', name: 'いろいろな かたち', goal: 'はこ・つつ・たまの かたちを みわけよう', enemies: ['nurikabe', 'aooni', 'midorioni'], gens: U04 },
-  { id: 'u05', name: 'たしざん(1)', goal: '「あわせて」「ふえると」の たしざんを しよう', enemies: ['akaoni', 'kappa', 'karakasa'], gens: U05 },
-  { id: 'u06', name: 'ひきざん(1)', goal: '「のこりは」「ちがいは」の ひきざんを しよう', enemies: ['aooni', 'nekomata', 'nopperabou'], gens: U06 },
-  { id: 'u07', name: 'かずを せいりしよう', goal: 'えグラフを よんで、おおい・すくないを くらべよう', enemies: ['yukionna', 'kappa', 'chouchin'], gens: U07 },
-  { id: 'u08', name: '20までの かず', goal: '「10と いくつ」で 20までの かずを かんがえよう', enemies: ['nekomata', 'aooni', 'hitotsume_kozou'], gens: U08 },
-  { id: 'u09', name: 'とけい', goal: 'なんじ・なんじはん・なんじ なんぷんを よもう', enemies: ['nurarihyon', 'nopperabou', 'yukionna'], gens: U09 },
-  { id: 'u10', name: '3つの かずの けいさん', goal: '{左|ひだり}から じゅんに けいさん しよう', enemies: ['rokurokubi', 'chouchin', 'nopperabou'], gens: U10 },
-  { id: 'u11', name: 'くりあがりの ある たしざん', goal: 'さくらんぼで 10を つくって けいさん しよう', enemies: ['kurooni', 'murasakioni', 'hitotsume'], gens: U11 },
-  { id: 'u12', name: 'くりさがりの ある ひきざん', goal: '10から ひいて、のこりと あわせよう', enemies: ['nurarihyon', 'nekomata', 'kinoni'], gens: U12 },
-  { id: 'u13', name: '{大|おお}きさくらべ', goal: 'ながさ・かさ・ひろさを くらべよう', enemies: ['kinoni', 'mitsume', 'honoo'], gens: U13 },
-  { id: 'u14', name: 'かたちづくり', goal: 'いろいたや ぼうで かたちを つくろう', enemies: ['nurikabe', 'rokurokubi', 'honoo'], gens: U14 },
-  { id: 'u15', name: '100までの かず', goal: '120までの かずと、ずを つかった おはなしの もんだい', enemies: ['mitsume', 'kinoni', 'nurarihyon'], gens: U15 },
+  { id: 'u01', name: 'なかまづくりと 10までの かず', goal: 'かずを かぞえたり、どちらが おおいか くらべたり しよう', enemies: ['koni_red', 'koni_blue', 'koni_yellow', 'koni_green', 'koni_pink', 'koni_purple'], gens: U01 },
+  { id: 'u02', name: 'なんばんめ', goal: '「なんばんめ」と「いくつ」の ちがいを みきわめよう', enemies: ['karakasa', 'chouchin', 'ittan', 'bakezouri', 'zashikiwarashi'], gens: U02 },
+  { id: 'u03', name: 'いくつと いくつ', goal: '10を つくる あいぼうを おぼえよう', enemies: ['kappa', 'hitotsume_kozou', 'nopperabou', 'tanuki', 'koni_pink'], gens: U03 },
+  { id: 'u04', name: 'いろいろな かたち', goal: 'はこ・つつ・たまの かたちを みわけよう', enemies: ['nurikabe', 'aooni', 'midorioni', 'mokumokuren', 'chairooni'], gens: U04 },
+  { id: 'u05', name: 'たしざん(1)', goal: '「あわせて」「ふえると」の たしざんを しよう', enemies: ['akaoni', 'kappa', 'karakasa', 'chairooni', 'koni_purple'], gens: U05 },
+  { id: 'u06', name: 'ひきざん(1)', goal: '「のこりは」「ちがいは」の ひきざんを しよう', enemies: ['aooni', 'nekomata', 'nopperabou', 'shirooni', 'kitsune'], gens: U06 },
+  { id: 'u07', name: 'かずを せいりしよう', goal: 'えグラフを よんで、おおい・すくないを くらべよう', enemies: ['yukionna', 'kappa', 'chouchin', 'ghost_hitodama', 'zashikiwarashi'], gens: U07 },
+  { id: 'u08', name: '20までの かず', goal: '「10と いくつ」で 20までの かずを かんがえよう', enemies: ['nekomata', 'aooni', 'hitotsume_kozou', 'yukioni', 'karasutengu'], gens: U08 },
+  { id: 'u09', name: 'とけい', goal: 'なんじ・なんじはん・なんじ なんぷんを よもう', enemies: ['nurarihyon', 'nopperabou', 'yukionna', 'ghost_yurei', 'chibidokuro'], gens: U09 },
+  { id: 'u10', name: '3つの かずの けいさん', goal: '{左|ひだり}から じゅんに けいさん しよう', enemies: ['rokurokubi', 'chouchin', 'nopperabou', 'ghost_wraith', 'chibidokuro'], gens: U10 },
+  { id: 'u11', name: 'くりあがりの ある たしざん', goal: 'さくらんぼで 10を つくって けいさん しよう', enemies: ['kurooni', 'murasakioni', 'hitotsume', 'kaminarioni', 'karasutengu'], gens: U11 },
+  { id: 'u12', name: 'くりさがりの ある ひきざん', goal: '10から ひいて、のこりと あわせよう', enemies: ['nurarihyon', 'nekomata', 'kinoni', 'ghost_hitodama', 'yamioni'], gens: U12 },
+  { id: 'u13', name: '{大|おお}きさくらべ', goal: 'ながさ・かさ・ひろさを くらべよう', enemies: ['kinoni', 'mitsume', 'honoo', 'kaminarioni', 'tanuki'], gens: U13 },
+  { id: 'u14', name: 'かたちづくり', goal: 'いろいたや ぼうで かたちを つくろう', enemies: ['nurikabe', 'rokurokubi', 'honoo', 'kitsune', 'mokumokuren'], gens: U14 },
+  { id: 'u15', name: '100までの かず', goal: '120までの かずと、ずを つかった おはなしの もんだい', enemies: ['mitsume', 'kinoni', 'nurarihyon', 'yamioni', 'shirooni', 'ghost_yurei'], gens: U15 },
 ];
 UNITS.forEach((u, i) => { u.no = i + 1; u.built = !!u.gens; (u.gens || []).forEach((g, k) => { g.id = u.id + ':' + k; }); });
 
 const BOOKS = [
   { id: 'b1', name: 'かずの しゅぎょう', units: [0, 1, 2], boss: 'koni_boss', bossHp: 3, bg: 1 },
   { id: 'b2', name: 'けいさんの しゅぎょう', units: [3, 4, 5], boss: 'aka_boss', bossHp: 3, bg: 2 },
-  { id: 'b3', name: 'とけいと 20までの かず', units: [6, 7, 8], boss: 'daitengu', bossHp: 3, bg: 3 },
+  { id: 'b3', name: 'とけいと 20までの かず', units: [6, 7, 8], boss: 'daitengu', alt: ['umibouzu'], bossHp: 3, bg: 3 },
   { id: 'b4', name: 'さくらんぼ けいさん', units: [9, 10, 11], boss: 'gashadokuro', bossHp: 4, bg: 5 },
   { id: 'b5', name: 'さいごの しゅぎょう', units: [12, 13, 14], boss: 'enma', bossHp: 5, bg: 7 },
 ];

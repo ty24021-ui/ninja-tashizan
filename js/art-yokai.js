@@ -429,6 +429,6 @@
       for (let x = 56; x < 104; x += 8) s += `<rect x="${x}" y="${104 + jd}" width="7" height="8" rx="1.5" fill="#fffbea" stroke="${line}" stroke-width="1" ${face === 'oops' ? 'transform="rotate(6 80 110)"' : ''}/>`;
       return open + s + '</svg>';
     }
-    return open + '</svg>';
+    return yokaiSVG3(id, face);
   }
   // ==YOKAI2-ART-END==

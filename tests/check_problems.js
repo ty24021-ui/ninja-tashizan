@@ -11,7 +11,7 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
 // 1) 問題の プログラムを よみこむ(画面は つかわない)
 const ctx = vm.createContext({ console, Math, JSON, Object, Array, String, Number, Set, Map });
-for (const f of ['util', 'art-oni', 'art-yokai', 'art-items', 'units']) vm.runInContext(read(`js/${f}.js`), ctx, { filename: f });
+for (const f of ['util', 'art-oni', 'art-yokai', 'art-more', 'art-items', 'units']) vm.runInContext(read(`js/${f}.js`), ctx, { filename: f });
 const R = (code) => vm.runInContext(code, ctx);
 
 let errors = 0;

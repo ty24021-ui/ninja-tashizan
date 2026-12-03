@@ -38,6 +38,7 @@
   function oniSVG(id, face = 'normal') {
     const o = ONI[id];
     if (o.yokai) return yokaiSVG(id, face);
+    if (o.ghost) return ghostSVG3(o.ghost, face);
     const n = ++gid;
     const sk = o.skin, dk = shade(sk, -0.5), lt = shade(sk, 0.35);
     const hair = o.hair || '#1e140e';

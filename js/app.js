@@ -223,7 +223,7 @@
         const open = bookOpen(b);
         h += `<button class="level-btn boss-row${open ? '' : ' locked'}" data-book="${bi}">
           <div class="boss-face">${oniSVG(b.boss, 'normal')}</div>
-          <div class="level-info"><div class="level-name">まきの ボス</div><div class="level-desc">${open ? R(ONI[b.boss].name) : 'めんきょかいでんを 3つ とると あらわれる'}</div></div>
+          <div class="level-info"><div class="level-name">まきの ボス</div><div class="level-desc">${open ? R([b.boss, ...(b.alt || [])].map(x => ONI[x].name).join(' か ')) : 'めんきょかいでんを 3つ とると あらわれる'}</div></div>
           ${save.b[b.id] ? '<div class="lock">👑</div>' : open ? '<div class="lock">⚔️</div>' : '<div class="lock">🔒</div>'}</button>`;
       }
       h += '</div>';
@@ -308,7 +308,8 @@
       bg = bookOf(ws[0].ui).bg; label = '🔁 にがて しゅぎょう';
     } else if (cfg.mode === 'boss') {
       const b = BOOKS[cfg.book], pool = b.units.flatMap(i => UNITS[i].enemies);
-      st.plan = pickEnemies(pool, 2).map(id => ({ id, hp: 1 })).concat([{ id: b.boss, hp: b.bossHp, boss: true }]);
+      const bossId = b.alt && Math.random() < 0.5 ? pick(b.alt) : b.boss;   // ボスが こうたいで でる まき も ある
+      st.plan = pickEnemies(pool, 2).map(id => ({ id, hp: 1 })).concat([{ id: bossId, hp: b.bossHp, boss: true }]);
       gens = b.units.flatMap(i => UNITS[i].gens); bg = b.bg;
       label = `まき${cfg.book + 1} ボスせん`;
     } else {
@@ -634,10 +635,11 @@
     } else if (c.mode === 'boss') {
       const b = BOOKS[c.book];
       title = `まき${c.book + 1} クリア!`; art = '<div class="crown">👑</div>';
-      sub = `${R(ONI[b.boss].name)}を たおした!`;
+      const bossName = ONI[st.plan[st.plan.length - 1].id].name;
+      sub = `${R(bossName)}を たおした!`;
       if (BOOKS.every(x => x === b || save.b[x.id])) {
         title = 'でんせつの にんじゃ!'; art = '<div class="crown">👑🥷👑</div>';
-        sub = `${R(ONI[b.boss].name)}を たおした!<br>1ねんせいの さんすう ぜんぶ クリア!`;
+        sub = `${R(bossName)}を たおした!<br>1ねんせいの さんすう ぜんぶ クリア!`;
       }
       save.b[b.id] = true;
     } else {
