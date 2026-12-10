@@ -59,6 +59,10 @@ Chrome で開いて、右上の「︙」→「ホーム画面に追加」(また
 | `tests/check_problems.js` | 問題の自動チェック |
 | `.github/workflows/check.yml` | プッシュのたびに GitHub が自動チェックを動かす設定 |
 
+## AIエージェントで作業するとき
+
+`AGENTS.md`(作業ルール)と `docs/HANDOFF.md`(くわしい仕様・経緯・リテイク方針)を最初に読ませてください。Google Antigravity と Claude Code はどちらも `AGENTS.md` を自動で読み込みます。
+
 ## 直したあとの決まり
 
 1. **自動チェックを動かす**: `node tests/check_problems.js`(GitHub にプッシュすると自動でも動き、結果はリポジトリの「Actions」タブで見られる)
