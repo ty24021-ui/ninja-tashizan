@@ -34,6 +34,8 @@
 | `js/util.js` | 乱数・シャッフル・ルビ `R()` |
 | `js/art-oni.js` | 鬼の絵 `oniSVG(id, face)`(パラメータで描き分け)と敵の一覧 `ONI` |
 | `js/art-yokai.js` / `js/art-more.js` | 妖怪・お化けの絵(`yokaiSVG` → `yokaiSVG2` → `yokaiSVG3` の順に探す)と追加の敵 |
+| `js/art-sprites.js`, `js/sprites.js`, `css/sprites.css`, `assets/` | ドット絵への差しかえ(sprites.js と sprites.css は `tools/art.py` が自動生成。手で直さない) |
+| `tools/art.py`, `art/`, `docs/ART_PROMPTS.md` | Geminiの絵を取り込む道具・キャラ説明・プロンプト集 |
 | `js/art-items.js` | 問題で使う図(10マス・さくらんぼ・時計・テープ・絵グラフ など) |
 | `js/units.js` | **15単元の問題生成**・巻(BOOKS)・道場とおまけ(LEGACY) |
 | `js/app.js` | ゲームの仕組み(画面・たたかい・記録・にがて・成績表・印刷・スタンプ・設定) |

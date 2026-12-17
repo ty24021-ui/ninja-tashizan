@@ -598,3 +598,9 @@ ruby rt { font-size: 0.5em; font-weight: 700; opacity: .9; }
 #protectInfo b.ok { color: var(--accent2); } #protectInfo b.ng { color: #ffb4a3; }
 
 #importMode button { font-size: 15px; }
+
+/* ===== ドット絵(assets/sprites)の表示: ぼかさず、くっきり拡大 ===== */
+img.px { display: block; height: 100%; width: auto; image-rendering: pixelated; image-rendering: crisp-edges; -webkit-user-drag: none; user-select: none; pointer-events: none; }
+.oni img.px { filter: drop-shadow(0 6px 6px rgba(0,0,0,.45)); }
+.hero .ninja img.px { width: 100%; height: auto; }
+.pic img.px, .boss-face img.px { max-width: 100%; max-height: 100%; margin: 0 auto; }

@@ -3,14 +3,23 @@
 //   いちど ひらいた ファイルを スマホに ほぞんして、ネットが なくても うごくように する。
 //   アプリを なおしたら VERSION を かえる(かえないと 古い ファイルの まま に なる)。
 // =====================================================================
-const VERSION = 'v11';
+const VERSION = 'v12';
 const CACHE = 'ninja-sansu-' + VERSION;
 const FILES = [
   './', './index.html', './manifest.webmanifest',
-  './css/style.css?v=11',
-  './js/util.js?v=11', './js/art-oni.js?v=11', './js/art-yokai.js?v=11', './js/art-more.js?v=11', './js/art-items.js?v=11', './js/units.js?v=11', './js/app.js?v=11',
+  './css/style.css?v=12', './css/sprites.css?v=12',
+  './js/util.js?v=12', './js/art-oni.js?v=12', './js/art-yokai.js?v=12', './js/art-more.js?v=12', './js/art-items.js?v=12',
+  './js/sprites.js?v=12', './js/art-sprites.js?v=12', './js/units.js?v=12', './js/app.js?v=12',
   './icons/icon-192.png', './icons/icon-512.png',
 ];
+// ドット絵の一覧(js/sprites.js)を読みこんで、絵のファイルも はじめから ほぞんする
+try {
+  importScripts('./js/sprites.js?v=12');
+  const S = self.SPRITES || { e: {}, n: [], bg: [] };
+  for (const id in S.e) for (const f of S.e[id]) FILES.push(`./assets/sprites/${id}-${f}.png`);
+  for (const f of S.n) FILES.push(`./assets/sprites/ninja-${f}.png`);
+  for (const b of S.bg) FILES.push(`./assets/bg/bg${b}.png`);
+} catch (err) { /* 一覧がなくても アプリは うごく */ }
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

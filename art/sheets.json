@@ -1,0 +1,259 @@
+{
+ "faces": [
+  "normal",
+  "laugh",
+  "oops"
+ ],
+ "sheets": [
+  {
+   "name": "sheet01",
+   "bg": "#00FF00",
+   "rows": [
+    "koni_red",
+    "koni_blue",
+    "koni_yellow"
+   ],
+   "desc": [
+    "small chibi red oni imp, one short horn, tiger-striped loincloth, mischievous",
+    "small chibi blue oni imp, one short horn, tiger-striped loincloth, cheeky grin",
+    "small chibi yellow oni imp, one short horn, tiger-striped loincloth, spiky hair"
+   ]
+  },
+  {
+   "name": "sheet02",
+   "bg": "#0000FF",
+   "rows": [
+    "koni_green",
+    "koni_boss",
+    "akaoni"
+   ],
+   "desc": [
+    "small chibi green oni imp, one short horn, tiger-striped loincloth, sly eyes",
+    "chubby orange oni gang leader, two horns, small iron club, tiger loincloth, bossy look",
+    "red oni, two horns, curly black hair, fangs, spiked iron club (kanabo), tiger loincloth"
+   ]
+  },
+  {
+   "name": "sheet03",
+   "bg": "#FF00FF",
+   "rows": [
+    "aooni",
+    "midorioni",
+    "aka_boss"
+   ],
+   "desc": [
+    "blue oni, two horns, fangs, spiked iron club, tiger loincloth, angry eyebrows",
+    "green oni, two horns, fangs, spiked iron club, tiger loincloth, wild hair",
+    "big muscular crimson oni chief, large curved horns, scar, huge spiked iron club, rope belt"
+   ]
+  },
+  {
+   "name": "sheet04",
+   "bg": "#00FF00",
+   "rows": [
+    "kurooni",
+    "murasakioni",
+    "hitotsume"
+   ],
+   "desc": [
+    "dark gray-black oni, two horns, glowing yellow eyes, spiked iron club",
+    "purple oni, two horns, long fangs, spiked iron club, tiger loincloth",
+    "teal one-eyed oni (single big eye), one horn, spiked iron club"
+   ]
+  },
+  {
+   "name": "sheet05",
+   "bg": "#00FFFF",
+   "rows": [
+    "ooni",
+    "kinoni",
+    "mitsume"
+   ],
+   "desc": [
+    "giant brown oni brute, two huge horns, wild mane, enormous spiked iron club, very scary",
+    "golden oni, two horns, gold armbands, spiked iron club, proud pose",
+    "dark purple three-eyed oni (third eye on forehead), two horns, spiked iron club"
+   ]
+  },
+  {
+   "name": "sheet06",
+   "bg": "#00FF00",
+   "rows": [
+    "honoo",
+    "gozu",
+    "mezu"
+   ],
+   "desc": [
+    "orange-red fire oni with small flames on hair and shoulders, two horns, iron club",
+    "Gozu: hell guardian with an ox head and horns, muscular human body, holding a spear",
+    "Mezu: hell guardian with a gray horse head, muscular human body, holding a spear"
+   ]
+  },
+  {
+   "name": "sheet07",
+   "bg": "#0000FF",
+   "rows": [
+    "enma",
+    "karakasa",
+    "chouchin"
+   ],
+   "desc": [
+    "Enma the great king of hell (final boss): huge, red face, fierce bearded judge, black judge crown hat with the kanji 王, red and gold robe, holding a wooden judge's tablet",
+    "Karakasa-obake: old yellow paper umbrella yokai with one big eye, long tongue, one wooden leg hopping",
+    "Chouchin-obake: torn red-white paper lantern yokai with one eye and a big mouth and tongue"
+   ]
+  },
+  {
+   "name": "sheet08",
+   "bg": "#0000FF",
+   "rows": [
+    "ittan",
+    "hitotsume_kozou",
+    "kappa"
+   ],
+   "desc": [
+    "Ittan-momen: long flying strip of white cloth yokai with small eyes and arms",
+    "Hitotsume-kozou: little bald monk boy with one huge eye, gray kimono, long tongue",
+    "Kappa: green turtle-like river yokai, water dish on head, beak, shell on back, holding a cucumber"
+   ]
+  },
+  {
+   "name": "sheet09",
+   "bg": "#00FF00",
+   "rows": [
+    "nopperabou",
+    "nurikabe",
+    "rokurokubi"
+   ],
+   "desc": [
+    "Nopperabou: faceless ghost in a dark blue kimono, smooth blank face with no eyes, nose or mouth",
+    "Nurikabe: big gray plaster wall yokai with small eyes, stubby arms and legs",
+    "Rokurokubi: woman in purple kimono whose very long neck stretches and coils, creepy smile"
+   ]
+  },
+  {
+   "name": "sheet10",
+   "bg": "#00FFFF",
+   "rows": [
+    "daitengu",
+    "yukionna",
+    "nekomata"
+   ],
+   "desc": [
+    "Daitengu: big red-faced tengu with a very long nose, black wings, white beard, feather fan, yamabushi clothes",
+    "Yuki-onna: pale snow woman with long black hair, white kimono, icy breath and snowflakes",
+    "Nekomata: two-tailed black and white cat yokai standing upright, glowing eyes, ghost flames"
+   ]
+  },
+  {
+   "name": "sheet11",
+   "bg": "#0000FF",
+   "rows": [
+    "nurarihyon",
+    "gashadokuro",
+    "koni_pink"
+   ],
+   "desc": [
+    "Nurarihyon: sly old yokai boss with a very large bald head, fancy dark kimono, holding a pipe",
+    "Gashadokuro: gigantic skeleton yokai, huge grinning skull and bony arms, blue ghost flames",
+    "small chibi pink oni imp, one short horn, tiger-striped loincloth, playful"
+   ]
+  },
+  {
+   "name": "sheet12",
+   "bg": "#00FF00",
+   "rows": [
+    "koni_purple",
+    "shirooni",
+    "chairooni"
+   ],
+   "desc": [
+    "small chibi lavender oni imp, one short horn, tiger-striped loincloth, sneaky",
+    "white-skinned oni, two horns, red eyes, spiked iron club",
+    "brown oni, two horns, bushy hair, spiked iron club"
+   ]
+  },
+  {
+   "name": "sheet13",
+   "bg": "#FF00FF",
+   "rows": [
+    "yukioni",
+    "kaminarioni",
+    "yamioni"
+   ],
+   "desc": [
+    "ice-blue snow oni with icicles on horns and shoulders, frosty breath, iron club",
+    "teal thunder oni with a ring of taiko drums on its back and small lightning bolts, two horns",
+    "shadow oni, very dark purple, three glowing eyes, dark purple flames, two horns, iron club"
+   ]
+  },
+  {
+   "name": "sheet14",
+   "bg": "#FF00FF",
+   "rows": [
+    "ghost_wraith",
+    "ghost_yurei",
+    "ghost_hitodama"
+   ],
+   "desc": [
+    "wandering hooded wraith ghost, ragged dark cloak, glowing eyes, wispy tail",
+    "Japanese yurei ghost woman, white burial kimono, long black hair over face, white triangle headband, no feet",
+    "Hitodama: floating blue-white will-o-wisp fireball spirit with a face and a long tail"
+   ]
+  },
+  {
+   "name": "sheet15",
+   "bg": "#00FFFF",
+   "rows": [
+    "zashikiwarashi",
+    "karasutengu",
+    "tanuki"
+   ],
+   "desc": [
+    "Zashiki-warashi: spooky child yokai with bob haircut, red kimono, playing with a temari ball",
+    "Karasu-tengu: crow-headed tengu warrior, black feathers, beak, wings, holding a sword",
+    "Bake-danuki: shape-shifting raccoon dog with a leaf on its head and a straw hat, sake bottle"
+   ]
+  },
+  {
+   "name": "sheet16",
+   "bg": "#0000FF",
+   "rows": [
+    "kitsune",
+    "bakezouri",
+    "mokumokuren"
+   ],
+   "desc": [
+    "Kitsune: white fox yokai with three tails, red markings, blue fox fire",
+    "Bake-zouri: old straw sandal yokai with one eye, mouth, and two little legs",
+    "Mokumokuren: torn paper sliding door (shoji) with many eyes in the holes"
+   ]
+  },
+  {
+   "name": "sheet17",
+   "bg": "#00FFFF",
+   "rows": [
+    "chibidokuro",
+    "umibouzu"
+   ],
+   "desc": [
+    "Chibi-dokuro: small cute-but-creepy walking skeleton with a big skull",
+    "Umibouzu: gigantic black sea monk rising from dark waves, huge round head, glowing white eyes"
+   ]
+  }
+ ],
+ "ninja_poses": [
+  "normal",
+  "throw",
+  "cheer"
+ ],
+ "backgrounds": [
+  "bg1",
+  "bg2",
+  "bg3",
+  "bg4",
+  "bg5",
+  "bg6",
+  "bg7"
+ ]
+}

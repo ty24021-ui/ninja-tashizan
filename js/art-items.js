@@ -1,6 +1,6 @@
 'use strict';
 // ===== 忍者・手裏剣・巻物など =====
-const NINJA_SVG = `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+let NINJA_SVG = `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
   <rect x="22" y="70" width="56" height="44" rx="14" fill="#2b2f5c" stroke="#120e2c" stroke-width="3"/>
   <rect x="22" y="84" width="56" height="8" fill="#ff6b4a"/>
   <circle cx="50" cy="44" r="34" fill="#2b2f5c" stroke="#120e2c" stroke-width="3"/>

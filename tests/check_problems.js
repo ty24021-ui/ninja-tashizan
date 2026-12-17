@@ -56,8 +56,22 @@ const swv = [...sw.matchAll(/\?v=(\d+)/g)].map(m => m[1]);
 if (new Set(vers).size !== 1) fail(`index.html の ?v= が そろって いない (${[...new Set(vers)]})`);
 if (new Set(swv).size !== 1 || swv[0] !== vers[0]) fail(`sw.js の ?v=${swv[0]} と index.html の ?v=${vers[0]} が ちがう`);
 for (const m of html.matchAll(/(?:src|href)="([^"?#:]+)(?:\?[^"]*)?"/g)) if (!fs.existsSync(path.join(root, m[1]))) fail(`index.html が よむ ${m[1]} が ない`);
+// 5) ドット絵の一覧(js/sprites.js)と ファイルが あっているか
+vm.runInContext(read('js/sprites.js'), ctx, { filename: 'sprites' });
+vm.runInContext(read('js/art-sprites.js'), ctx, { filename: 'art-sprites' });
+{
+  const S = R('SPRITES'), ids = R('ONI_ORDER');
+  for (const id in S.e) {
+    if (!ids.includes(id)) fail(`sprites.js に しらない敵 ${id}`);
+    for (const f of S.e[id]) if (!fs.existsSync(path.join(root, `assets/sprites/${id}-${f}.png`))) fail(`assets/sprites/${id}-${f}.png が ない`);
+  }
+  for (const f of S.n) if (!fs.existsSync(path.join(root, `assets/sprites/ninja-${f}.png`))) fail(`ninja-${f}.png が ない`);
+  for (const b of S.bg) if (!fs.existsSync(path.join(root, `assets/bg/bg${b}.png`))) fail(`bg${b}.png が ない`);
+  for (const id of ids) for (const f of ['normal', 'laugh', 'oops']) { const h = R(`oniSVG(${JSON.stringify(id)}, ${JSON.stringify(f)})`); if (!/^<(svg|img)/.test(h)) fail(`oniSVG(${id}) が 絵を かえさない`); }
+}
+
 // 4) どの ファイルも 文法エラーが ない
-for (const f of ['js/app.js', 'sw.js']) { try { new vm.Script(read(f)); } catch (e) { fail(`${f}: ${e.message}`); } }
+for (const f of ['js/app.js', 'sw.js', 'js/sprites.js', 'js/art-sprites.js']) { try { new vm.Script(read(f)); } catch (e) { fail(`${f}: ${e.message}`); } }
 
 console.log(errors ? `\n× ${errors}こ もんだいが ありました` : `○ すべて OK(${units.length}単元 × ${N}もん などを チェック)`);
 process.exit(errors ? 1 : 0);
