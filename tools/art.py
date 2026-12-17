@@ -36,7 +36,7 @@ BG_CANDIDATES = [('#FF00FF', 'magenta'), ('#00FF00', 'green'), ('#00FFFF', 'cyan
 
 SPRITE_MAX = 128          # 敵1体を、いちばん長い辺 128 ドットのドット絵にする
 NINJA_MAX = 112
-BG_SIZE = (216, 384)      # 背景は 216x384 ドット(縦長 9:16)
+BG_SIZE = (270, 480)      # 背景は 270x480 ドット(縦長 9:16)
 PALETTE_SPRITE = 32       # 1体あたりの色数(ドット絵らしさ)
 PALETTE_BG = 48
 
@@ -499,7 +499,9 @@ def build(bump=False):
         'var SPRITES = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     css = ['/* 自動生成: python3 tools/art.py build(手で直さない) */']
     for b in bgs:
-        css.append('body.bg%d .sky { background: #000 url(../assets/bg/bg%d.png) center bottom / cover no-repeat; image-rendering: pixelated; }' % (b, b))
+        # 問題文が出る まん中あたりを少し暗くして、文字を読みやすくする
+        css.append('body.bg%d .sky { background: linear-gradient(to bottom, rgba(0,0,0,0) 22%%, rgba(0,0,0,.32) 40%%, rgba(0,0,0,.32) 62%%, rgba(0,0,0,.1) 80%%), '
+                   '#000 url(../assets/bg/bg%d.png) center bottom / cover no-repeat; image-rendering: pixelated; }' % (b, b))
         css.append('body.bg%d .scenery, body.bg%d .moon, body.bg%d .star { display: none !important; }' % (b, b, b))
     open(P('css', 'sprites.css'), 'w', encoding='utf-8').write('\n'.join(css) + '\n')
     total = sum(len(v) for v in e.values())

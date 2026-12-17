@@ -1,1 +1,15 @@
 /* 自動生成: python3 tools/art.py build(手で直さない) */
+body.bg1 .sky { background: linear-gradient(to bottom, rgba(0,0,0,0) 22%, rgba(0,0,0,.32) 40%, rgba(0,0,0,.32) 62%, rgba(0,0,0,.1) 80%), #000 url(../assets/bg/bg1.png) center bottom / cover no-repeat; image-rendering: pixelated; }
+body.bg1 .scenery, body.bg1 .moon, body.bg1 .star { display: none !important; }
+body.bg2 .sky { background: linear-gradient(to bottom, rgba(0,0,0,0) 22%, rgba(0,0,0,.32) 40%, rgba(0,0,0,.32) 62%, rgba(0,0,0,.1) 80%), #000 url(../assets/bg/bg2.png) center bottom / cover no-repeat; image-rendering: pixelated; }
+body.bg2 .scenery, body.bg2 .moon, body.bg2 .star { display: none !important; }
+body.bg3 .sky { background: linear-gradient(to bottom, rgba(0,0,0,0) 22%, rgba(0,0,0,.32) 40%, rgba(0,0,0,.32) 62%, rgba(0,0,0,.1) 80%), #000 url(../assets/bg/bg3.png) center bottom / cover no-repeat; image-rendering: pixelated; }
+body.bg3 .scenery, body.bg3 .moon, body.bg3 .star { display: none !important; }
+body.bg4 .sky { background: linear-gradient(to bottom, rgba(0,0,0,0) 22%, rgba(0,0,0,.32) 40%, rgba(0,0,0,.32) 62%, rgba(0,0,0,.1) 80%), #000 url(../assets/bg/bg4.png) center bottom / cover no-repeat; image-rendering: pixelated; }
+body.bg4 .scenery, body.bg4 .moon, body.bg4 .star { display: none !important; }
+body.bg5 .sky { background: linear-gradient(to bottom, rgba(0,0,0,0) 22%, rgba(0,0,0,.32) 40%, rgba(0,0,0,.32) 62%, rgba(0,0,0,.1) 80%), #000 url(../assets/bg/bg5.png) center bottom / cover no-repeat; image-rendering: pixelated; }
+body.bg5 .scenery, body.bg5 .moon, body.bg5 .star { display: none !important; }
+body.bg6 .sky { background: linear-gradient(to bottom, rgba(0,0,0,0) 22%, rgba(0,0,0,.32) 40%, rgba(0,0,0,.32) 62%, rgba(0,0,0,.1) 80%), #000 url(../assets/bg/bg6.png) center bottom / cover no-repeat; image-rendering: pixelated; }
+body.bg6 .scenery, body.bg6 .moon, body.bg6 .star { display: none !important; }
+body.bg7 .sky { background: linear-gradient(to bottom, rgba(0,0,0,0) 22%, rgba(0,0,0,.32) 40%, rgba(0,0,0,.32) 62%, rgba(0,0,0,.1) 80%), #000 url(../assets/bg/bg7.png) center bottom / cover no-repeat; image-rendering: pixelated; }
+body.bg7 .scenery, body.bg7 .moon, body.bg7 .star { display: none !important; }
