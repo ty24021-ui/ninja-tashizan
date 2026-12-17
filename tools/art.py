@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""にんじゃ さんすう — Gemini(Nano Banana)で作った絵をゲームに取り込む道具。
+"""にんじゃ さんすう — Gemini(Nano Banana 3)で作った絵をゲームに取り込む道具。
 
 使い方(リポジトリのいちばん上のフォルダで実行):
   python3 tools/art.py order
@@ -71,70 +71,74 @@ STYLE = ("16-bit retro arcade game pixel art (SNES era), chunky clearly visible 
          "bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, "
          "chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, "
          "no blood, no gore")
+STYLE_TAG = '@ninjapixel'
 RULES = ("STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, "
-         "no frames, no UI. The background must be ONE perfectly flat solid color {bg} filling the whole canvas "
-         "(no gradient, no texture, no ground, no cast shadow, no glow, no sparkles, no particles, no smoke around the characters). "
-         "Do not use the color {bg} anywhere on the characters. Each character is fully inside its own cell, centered, "
-         "full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other.")
+         "no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. "
+         "Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least "
+         "10% on every side so characters never touch or overlap each other. Make the background transparent.")
+FALLBACK = ("Background: one perfectly flat solid color {bg} filling the whole canvas (no gradient, no checkerboard). "
+            "Do not use the color {bg} anywhere on the characters.")
 
 
 def write_prompts(ch, sheets, names):
     L = []
     a = L.append
-    a('# Gemini(Nano Banana)用 プロンプト集 — にんじゃ さんすう\n')
-    a('自動生成: `python3 tools/art.py order`。説明を変えたいときは `art/characters.json` を直してから作り直します。\n')
-    a('## 使い方(まとめ)\n')
-    a('1. Gemini のモデルは「思考モード(Pro)」など、画像がきれいなものを選ぶ。設定 → メディアの透かし をオフにできるならオフにする。')
-    a('2. **最初に「0. 見本づくり」**をして、絵柄が気に入るまで作り直す。気に入った画像を「見本」として保存。')
-    a('3. 1〜17 のシートは、**毎回その見本画像を添付して**プロンプトを貼る(絵柄がそろいます)。チャットは同じでも新しくてもよい。崩れてきたら新しいチャットで見本を添付。')
-    a('4. できた画像はダウンロード(PNGが理想、JPEGでも可)。ファイル名は `sheet01.png` のように変えるか、そのまま Claude に渡して「これは sheet01」と伝える。')
-    a('5. Claude に渡すと、切り出し → ドット絵に変換 → ゲームに組み込み → 動作確認 → プッシュ まで行います。足りないシートは今の絵のまま動きます。\n')
-    a('**チェックポイント**: 3×3にきっちり並んでいるか / 文字が入っていないか / 背景が1色か / キャラが重なっていないか。だめなら「文字を消して」「背景を完全に単色 #FF00FF に」などと追加で頼む。\n')
+    a('# Gemini(Nano Banana 3)用 プロンプト集 — にんじゃ さんすう\n')
+    a('自動生成: `python3 tools/art.py order`。キャラの説明を変えたいときは `art/characters.json` を直してから作り直します。\n')
+    a('Nano Banana 3(2026年12月8日公開)の「透明背景」「1回で複数枚」「カスタムスタイル(@スタイル名)」を使う手順です。\n')
+    a('## 手順のまとめ\n')
+    a('1. **にんじゃの見本**(下の 0)を作る。1回で何枚か出るので、いちばん良いものを選ぶ。気に入るまで作り直す。')
+    a('2. **スタイルを登録**: 選んだにんじゃ画像(と、採用した「案08」の画像)を参考画像にして、カスタムスタイルを作り、名前を `ninjapixel` にする。以後はプロンプトの `%s` でこの絵柄が呼び出される。' % STYLE_TAG)
+    a('3. **sheet01〜sheet17** を1つずつ作る。プロンプトを貼るだけ(見本の添付は不要)。何枚か出たら一番良いものを選ぶ。')
+    a('4. **確認**: 3×3にきっちり並んでいるか / 文字が入っていないか / 背景が透明か(市松模様が「絵として」描かれていないか)/ キャラが重なっていないか。')
+    a('5. **PNGでダウンロード**(透明はPNGだけ)。名前は `sheet01.png` などに変えるか、Claude に「これは sheet01」と伝える。')
+    a('6. Claude に渡す → 切り出し・ドット絵化・組み込み・動作確認・プッシュ。足りないシートは今の絵のまま動くので、少しずつでOK。\n')
+    a('**透明にならなかったとき**: プロンプト最後の「Make the background transparent.」を、各シートに書いてある「予備の1文」に置きかえる(単色背景になり、Claude 側で背景を消せます)。\n')
     a('---\n')
-    a('## 0. 見本づくり(にんじゃ)— 最初に1回\n')
-    a('縦横比は 16:9(横長)。この画像がほかのすべての見本になります。\n')
+    a('## 0. にんじゃの見本(最初に1回・横長)\n')
+    a('**「案08」が入っているデザイン案の画像を添付して**から貼る。\n')
     a('```')
-    a('Create a pixel art sprite sheet for a kids\' math game called "Ninja Math".')
+    a('Use the attached image only as the ART STYLE reference: the bottom-right panel "Idea 08" neon pixel arcade style. Do not copy its characters, text or any symbols.')
+    a('Create a pixel art sprite sheet for a kids\' math game called "Ninja Math". Wide landscape image.')
     a('Art style: ' + STYLE + '.')
-    a('Layout: 1 row x 3 columns, wide 16:9 canvas, three equal cells side by side.')
+    a('Layout: 1 row x 3 columns, three equal cells side by side.')
     a('Character: ' + ch['ninja'] + '. Facing right.')
     a('Cells from left to right: (1) ready stance, (2) throwing a shuriken, (3) cheering with a fist raised, happy.')
     a('Same character, same size, same colors in all three cells.')
-    a(RULES.format(bg='#FF00FF'))
+    a(RULES)
     a('```\n')
-    a('→ できた画像の名前: `ninja`\n')
+    a('→ 名前: `ninja`(予備の1文: `%s`)\n' % FALLBACK.format(bg='#FF00FF'))
     a('---\n')
-    a('## 1〜%d. 敵シート(3体 × 3つの顔)\n' % len(sheets))
-    a('どのシートも: **見本画像を添付** → 下のプロンプトを貼る。縦横比は 1:1(正方形)。\n')
-    a('行(よこ1列)= 1体。列(たて)= 左から「ふつう」「笑う(ばかにする)」「やられた(目がぐるぐる)」。\n')
+    a('## 1〜%d. 敵シート(1枚 = 3体 × 3つの顔・正方形)\n' % len(sheets))
+    a('よこ1列 = 1体。左から「ふつう」「笑う(ばかにする)」「やられた(目がぐるぐる)」。\n')
     for s in sheets:
         jp = ' / '.join('%s(%s)' % (names.get(r, r), r) for r in s['rows'])
         a('### %s — %s\n' % (s['name'], jp))
         a('```')
-        a('Use the attached image only as the ART STYLE reference (same pixel size, outline, shading and color feel). Do not copy its characters.')
-        a('Create a pixel art sprite sheet. Art style: ' + STYLE + '.')
-        a('Layout: exactly %d rows x 3 columns grid on a square 1:1 canvas, all cells the same size.' % len(s['rows']))
+        a('Using %s, create a pixel art sprite sheet. Square image.' % STYLE_TAG)
+        a('Art style: ' + STYLE + '.')
+        a('Layout: exactly %d rows x 3 columns grid, all cells the same size.' % len(s['rows']))
         a('Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; '
           '(2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.')
         a('All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.')
         for k, d in enumerate(s['desc']):
             a('Row %d: %s.' % (k + 1, d))
-        a(RULES.format(bg=s['bg']))
+        a(RULES)
         a('```\n')
-        a('→ できた画像の名前: `%s`\n' % s['name'])
+        a('→ 名前: `%s`(予備の1文: `%s`)\n' % (s['name'], FALLBACK.format(bg=s['bg'])))
     a('---\n')
-    a('## 背景(7枚・あとからでOK)\n')
-    a('縦横比は 9:16(縦長)。見本画像を添付。\n')
+    a('## 背景(7枚・縦長・あとからでOK)\n')
+    a('背景は透明にしません。\n')
     for b in ch['backgrounds']:
         a('### %s\n' % b[0])
         a('```')
-        a('Use the attached image only as the ART STYLE reference. Create a vertical 9:16 pixel art game background. Art style: '
-          '16-bit retro arcade pixel art, chunky visible pixels, limited palette, dark night colors so white text is readable.')
+        a('Using %s, create a vertical portrait pixel art game background. Art style: 16-bit retro arcade pixel art, '
+          'chunky visible pixels, limited palette, dark night colors so white text is readable.' % STYLE_TAG)
         a('Scene: %s.' % b[1])
         a('No characters, no people, no monsters, no text, no UI. The bottom 35%% is a simple, fairly plain ground area '
           '(characters will stand there). Keep the middle area calm and not busy.')
         a('```\n')
-        a('→ できた画像の名前: `%s`\n' % b[0])
+        a('→ 名前: `%s`\n' % b[0])
     open(P('docs', 'ART_PROMPTS.md'), 'w', encoding='utf-8').write('\n'.join(L))
 
 
@@ -145,10 +149,28 @@ def load(path):
         raise SystemExit('画像が読めません: ' + path)
     if img.ndim == 2:
         img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
-    if img.shape[2] == 4:  # すでに透明なPNGなら、透明部分をマゼンタで埋める
-        a = img[:, :, 3:4].astype(np.float32) / 255
-        img = (img[:, :, :3] * a + np.array([255, 0, 255]) * (1 - a)).astype(np.uint8)
-    return img
+    alpha = None
+    if img.shape[2] == 4:
+        alpha = img[:, :, 3]
+        img = img[:, :, :3].copy()
+        if alpha.min() > 250:      # 4チャンネルでも中身が不透明なら、ふつうの画像として扱う
+            alpha = None
+    return img, alpha
+
+
+def alpha_mask(alpha):
+    """本物の透明PNG(Nano Banana 3)の場合: 透明度をそのまま使う"""
+    fg = np.where(alpha >= 128, 255, 0).astype(np.uint8)
+    return cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+
+
+def check_flat_background(img):
+    """透明でない画像の背景が1色か調べる(市松模様=透明の「絵」が描かれていることがある)"""
+    h, w = img.shape[:2]
+    b = max(4, min(h, w) // 60)
+    border = np.concatenate([img[:b].reshape(-1, 3), img[-b:].reshape(-1, 3),
+                             img[:, :b].reshape(-1, 3), img[:, -b:].reshape(-1, 3)]).astype(np.float32)
+    return float(np.median(np.linalg.norm(border - np.median(border, axis=0), axis=1))) < 20
 
 
 def foreground_mask(img):
@@ -220,6 +242,8 @@ def pixelize(bgr, mask, maxdim, k, bg):
     a = np.where(a >= 128, 255, 0).astype(np.uint8)
     small = quantize(small, a, k)
     # ふちに残った背景色のにじみ(色かぶり)を消す
+    if bg is None:  # 透明PNG: 色かぶりの心配なし
+        return np.dstack([small, a])
     dist = np.linalg.norm(small.astype(np.float32) - bg, axis=2)
     a[dist < 90] = 0
     # いちばん外側 2ドットは、背景色に少しでも近ければ消す(光やぼかしの部分に残る色かぶり)
@@ -271,7 +295,7 @@ def preview(name, tiles):
 
 def import_one(path, name):
     kind, rows, cols, meta = sheet_info(name)
-    img = load(path)
+    img, alpha = load(path)
     if kind == 'bg':
         h, w = img.shape[:2]
         tw, th = BG_SIZE
@@ -284,7 +308,15 @@ def import_one(path, name):
         cv2.imwrite(P('assets', 'bg', name + '.png'), r)
         print('  %s: 背景 %dx%d' % (name, tw, th))
         return []
-    fg, bg = foreground_mask(img)
+    if alpha is not None:
+        fg, bg = alpha_mask(alpha), None
+        print('  %s: 透明PNG を検出(背景の色消しは不要)' % name)
+    else:
+        if not check_flat_background(img):
+            print('  ⚠ %s: 背景が1色ではありません。透明の「市松模様」が絵として描かれている可能性があります。'
+                  'Gemini で作り直すか、プロンプトの「予備の1文」で背景を単色にしてください。→ このシートは取り込みません' % name)
+            return ['%s: 背景が1色でない' % name]
+        fg, bg = foreground_mask(img)
     cells, dropped = split_cells(img, fg, rows, cols)
     os.makedirs(P('assets', 'sprites'), exist_ok=True)
     tiles, warn = [], []
