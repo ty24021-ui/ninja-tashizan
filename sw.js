@@ -3,18 +3,18 @@
 //   いちど ひらいた ファイルを スマホに ほぞんして、ネットが なくても うごくように する。
 //   アプリを なおしたら VERSION を かえる(かえないと 古い ファイルの まま に なる)。
 // =====================================================================
-const VERSION = 'v12';
+const VERSION = 'v13';
 const CACHE = 'ninja-sansu-' + VERSION;
 const FILES = [
   './', './index.html', './manifest.webmanifest',
-  './css/style.css?v=12', './css/sprites.css?v=12',
-  './js/util.js?v=12', './js/art-oni.js?v=12', './js/art-yokai.js?v=12', './js/art-more.js?v=12', './js/art-items.js?v=12',
-  './js/sprites.js?v=12', './js/art-sprites.js?v=12', './js/units.js?v=12', './js/app.js?v=12',
+  './css/style.css?v=13', './css/sprites.css?v=13',
+  './js/util.js?v=13', './js/art-oni.js?v=13', './js/art-yokai.js?v=13', './js/art-more.js?v=13', './js/art-items.js?v=13',
+  './js/sprites.js?v=13', './js/art-sprites.js?v=13', './js/units.js?v=13', './js/app.js?v=13',
   './icons/icon-192.png', './icons/icon-512.png',
 ];
 // ドット絵の一覧(js/sprites.js)を読みこんで、絵のファイルも はじめから ほぞんする
 try {
-  importScripts('./js/sprites.js?v=12');
+  importScripts('./js/sprites.js?v=13');
   const S = self.SPRITES || { e: {}, n: [], bg: [] };
   for (const id in S.e) for (const f of S.e[id]) FILES.push(`./assets/sprites/${id}-${f}.png`);
   for (const f of S.n) FILES.push(`./assets/sprites/ninja-${f}.png`);

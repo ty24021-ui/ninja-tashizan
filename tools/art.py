@@ -41,6 +41,16 @@ PALETTE_SPRITE = 32       # 1体あたりの色数(ドット絵らしさ)
 PALETTE_BG = 48
 
 
+def save_png(path, img):
+    """ドット絵は色が少ないので「パレットPNG」(色の表を使う軽い形式)で保存する"""
+    from PIL import Image
+    if img.shape[2] == 4:
+        im = Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGRA2RGBA))
+    else:
+        im = Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+    im.quantize(colors=64, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(path, optimize=True)
+
+
 def hex2rgb(h):
     h = h.lstrip('#')
     return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], dtype=np.float32)
@@ -385,7 +395,7 @@ def import_one(path, name):
         r = r[y0:y0 + th, x0:x0 + tw]
         r = quantize(r, np.full(r.shape[:2], 255, np.uint8), PALETTE_BG)
         os.makedirs(P('assets', 'bg'), exist_ok=True)
-        cv2.imwrite(P('assets', 'bg', name + '.png'), r)
+        save_png(P('assets', 'bg', name + '.png'), r)
         print('  %s: 背景 %dx%d' % (name, tw, th))
         return []
     if alpha is not None:
@@ -415,7 +425,7 @@ def import_one(path, name):
             else:
                 t = pixelize(cell[0], cell[1], SPRITE_MAX, PALETTE_SPRITE, bg)
                 fn = P('assets', 'sprites', '%s-%s.png' % (meta['rows'][r], FACES[c]))
-            cv2.imwrite(fn, t)
+            save_png(fn, t)
             row.append(t)
         tiles.append(row)
     preview(name, tiles)
