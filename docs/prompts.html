@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>にんじゃ さんすう — Gemini プロンプト集</title>
+<!-- 自動生成: python3 tools/art.py order(手で直さない。元は art/characters.json) -->
+<style>
+body{margin:0;font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;background:#1b1838;color:#f4f1ff;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:16px 14px 120px}
+h1{font-size:22px} h2{font-size:19px;margin-top:28px;color:#ffd54a} h3{font-size:16px;margin:22px 0 6px;color:#9fe0ff}
+p{margin:6px 0} p.li{padding-left:1.2em;text-indent:-1.2em}
+code{background:#2e2a5a;padding:1px 6px;border-radius:5px}
+hr{border:0;border-top:1px solid #3d3870;margin:24px 0}
+.card{background:#262250;border:1px solid #3d3870;border-radius:12px;padding:10px}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;margin:0 0 8px;max-height:130px;overflow:auto;color:#cfc8f5}
+.cp{width:100%;font-size:17px;font-weight:700;padding:12px;border:0;border-radius:10px;background:#ffd54a;color:#1b1838}
+.cp.ok{background:#62d26f} .cp.sub{font-size:14px;padding:9px;background:#b8b0e8}
+.name{margin:8px 0 4px;font-size:15px} .name input{transform:scale(1.4);margin-right:8px}
+details{margin:4px 0 10px;font-size:13px;color:#b8b0e8} details pre{margin-top:6px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#120f2a;border-top:1px solid #3d3870;padding:10px;text-align:center;font-weight:700}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#62d26f;color:#0b2a10;padding:8px 18px;border-radius:20px;font-weight:700;opacity:0;transition:.2s}
+.toast.on{opacity:1}
+</style></head><body><main>
+<h1>Gemini(Nano Banana 3)用 プロンプト集 — にんじゃ さんすう
+</h1>
+<p>自動生成: <code>python3 tools/art.py order</code>。キャラの説明を変えたいときは <code>art/characters.json</code> を直してから作り直します。
+</p>
+<p>Nano Banana 3(2026年12月8日公開)の「透明背景」「1回で複数枚」「カスタムスタイル(@スタイル名)」を使う手順です。
+</p>
+<p><b>コピーボタン付きのページ</b>: https://ty24021-ui.github.io/ninja-tashizan/docs/prompts.html(スマホでもPCでも使えます)
+</p>
+<h2>手順のまとめ
+</h2>
+<p class="li">1. <b>にんじゃの見本</b>(下の 0)を作る。1回で何枚か出るので、いちばん良いものを選ぶ。気に入るまで作り直す。</p>
+<p class="li">2. <b>スタイルを登録</b>: 選んだにんじゃ画像(と、採用した「案08」の画像)を参考画像にして、カスタムスタイルを作り、名前を <code>ninjapixel</code> にする。以後はプロンプトの <code>@ninjapixel</code> でこの絵柄が呼び出される。</p>
+<p class="li">3. <b>sheet01〜sheet17</b> を1つずつ作る。プロンプトを貼るだけ(見本の添付は不要)。何枚か出たら一番良いものを選ぶ。</p>
+<p class="li">4. <b>確認</b>: 3×3にきっちり並んでいるか / 文字が入っていないか / 背景が透明か(市松模様が「絵として」描かれていないか)/ キャラが重なっていないか。</p>
+<p class="li">5. <b>PNGでダウンロード</b>(透明はPNGだけ)。名前は <code>sheet01.png</code> などに変えるか、Claude に「これは sheet01」と伝える。</p>
+<p class="li">6. Claude に渡す → 切り出し・ドット絵化・組み込み・動作確認・プッシュ。足りないシートは今の絵のまま動くので、少しずつでOK。
+</p>
+<p><b>透明にならなかったとき</b>: プロンプト最後の「Make the background transparent.」を、各シートに書いてある「予備の1文」に置きかえる(単色背景になり、Claude 側で背景を消せます)。
+</p>
+<hr>
+<h2>0. にんじゃの見本(最初に1回・横長)
+</h2>
+<p><b>「案08」が入っているデザイン案の画像を添付して</b>から貼る。
+</p>
+<div class="card"><pre id="p1">Use the attached image only as the ART STYLE reference: the bottom-right panel &quot;Idea 08&quot; neon pixel arcade style. Do not copy its characters, text or any symbols.
+Create a pixel art sprite sheet for a kids&#x27; math game called &quot;Ninja Math&quot;. Wide landscape image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: 1 row x 3 columns, three equal cells side by side.
+Character: the player: a small brave kid ninja in a dark navy outfit with a red scarf, face mask, headband with a plain steel plate engraved with a simple shuriken mark (NOT any anime village symbol), holding shurikens. Facing right.
+Cells from left to right: (1) ready stance, (2) throwing a shuriken, (3) cheering with a fist raised, happy.
+Same character, same size, same colors in all three cells.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p1">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="ninja"> できた → 名前 <code>ninja</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p2">Background: one perfectly flat solid color #FF00FF filling the whole canvas (no gradient, no checkerboard). Do not use the color #FF00FF anywhere on the characters.</pre><button class="cp sub" data-t="p2">📋 予備の1文を コピー</button></details>
+<hr>
+<h2>1〜17. 敵シート(1枚 = 3体 × 3つの顔・正方形)
+</h2>
+<p>よこ1列 = 1体。左から「ふつう」「笑う(ばかにする)」「やられた(目がぐるぐる)」。
+</p>
+<h3>sheet01 — あかこおに(koni_red) / あおこおに(koni_blue) / きいろこおに(koni_yellow)
+</h3>
+<div class="card"><pre id="p3">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: small chibi red oni imp, one short horn, tiger-striped loincloth, mischievous.
+Row 2: small chibi blue oni imp, one short horn, tiger-striped loincloth, cheeky grin.
+Row 3: small chibi yellow oni imp, one short horn, tiger-striped loincloth, spiky hair.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p3">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet01"> できた → 名前 <code>sheet01</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p4">Background: one perfectly flat solid color #00FF00 filling the whole canvas (no gradient, no checkerboard). Do not use the color #00FF00 anywhere on the characters.</pre><button class="cp sub" data-t="p4">📋 予備の1文を コピー</button></details>
+<h3>sheet02 — みどりこおに(koni_green) / こおにの おやぶん(koni_boss) / あかおに(akaoni)
+</h3>
+<div class="card"><pre id="p5">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: small chibi green oni imp, one short horn, tiger-striped loincloth, sly eyes.
+Row 2: chubby orange oni gang leader, two horns, small iron club, tiger loincloth, bossy look.
+Row 3: red oni, two horns, curly black hair, fangs, spiked iron club (kanabo), tiger loincloth.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p5">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet02"> できた → 名前 <code>sheet02</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p6">Background: one perfectly flat solid color #0000FF filling the whole canvas (no gradient, no checkerboard). Do not use the color #0000FF anywhere on the characters.</pre><button class="cp sub" data-t="p6">📋 予備の1文を コピー</button></details>
+<h3>sheet03 — あおおに(aooni) / みどりおに(midorioni) / あかおにの かしら(aka_boss)
+</h3>
+<div class="card"><pre id="p7">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: blue oni, two horns, fangs, spiked iron club, tiger loincloth, angry eyebrows.
+Row 2: green oni, two horns, fangs, spiked iron club, tiger loincloth, wild hair.
+Row 3: big muscular crimson oni chief, large curved horns, scar, huge spiked iron club, rope belt.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p7">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet03"> できた → 名前 <code>sheet03</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p8">Background: one perfectly flat solid color #FF00FF filling the whole canvas (no gradient, no checkerboard). Do not use the color #FF00FF anywhere on the characters.</pre><button class="cp sub" data-t="p8">📋 予備の1文を コピー</button></details>
+<h3>sheet04 — くろおに(kurooni) / むらさきおに(murasakioni) / ひとつめおに(hitotsume)
+</h3>
+<div class="card"><pre id="p9">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: dark gray-black oni, two horns, glowing yellow eyes, spiked iron club.
+Row 2: purple oni, two horns, long fangs, spiked iron club, tiger loincloth.
+Row 3: teal one-eyed oni (single big eye), one horn, spiked iron club.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p9">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet04"> できた → 名前 <code>sheet04</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p10">Background: one perfectly flat solid color #00FF00 filling the whole canvas (no gradient, no checkerboard). Do not use the color #00FF00 anywhere on the characters.</pre><button class="cp sub" data-t="p10">📋 予備の1文を コピー</button></details>
+<h3>sheet05 — おおおに(ooni) / きんおに(kinoni) / みつめおに(mitsume)
+</h3>
+<div class="card"><pre id="p11">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: giant brown oni brute, two huge horns, wild mane, enormous spiked iron club, very scary.
+Row 2: golden oni, two horns, gold armbands, spiked iron club, proud pose.
+Row 3: dark purple three-eyed oni (third eye on forehead), two horns, spiked iron club.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p11">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet05"> できた → 名前 <code>sheet05</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p12">Background: one perfectly flat solid color #00FFFF filling the whole canvas (no gradient, no checkerboard). Do not use the color #00FFFF anywhere on the characters.</pre><button class="cp sub" data-t="p12">📋 予備の1文を コピー</button></details>
+<h3>sheet06 — ほのおの おに(honoo) / ごず(うしの おに)(gozu) / めず(うまの おに)(mezu)
+</h3>
+<div class="card"><pre id="p13">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: orange-red fire oni with small flames on hair and shoulders, two horns, iron club.
+Row 2: Gozu: hell guardian with an ox head and horns, muscular human body, holding a spear.
+Row 3: Mezu: hell guardian with a gray horse head, muscular human body, holding a spear.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p13">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet06"> できた → 名前 <code>sheet06</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p14">Background: one perfectly flat solid color #00FF00 filling the whole canvas (no gradient, no checkerboard). Do not use the color #00FF00 anywhere on the characters.</pre><button class="cp sub" data-t="p14">📋 予備の1文を コピー</button></details>
+<h3>sheet07 — えんま だいおう(enma) / karakasa(karakasa) / chouchin(chouchin)
+</h3>
+<div class="card"><pre id="p15">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: Enma the great king of hell (final boss): huge, red face, fierce bearded judge, black judge crown hat with the kanji 王, red and gold robe, holding a wooden judge&#x27;s tablet.
+Row 2: Karakasa-obake: old yellow paper umbrella yokai with one big eye, long tongue, one wooden leg hopping.
+Row 3: Chouchin-obake: torn red-white paper lantern yokai with one eye and a big mouth and tongue.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p15">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet07"> できた → 名前 <code>sheet07</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p16">Background: one perfectly flat solid color #0000FF filling the whole canvas (no gradient, no checkerboard). Do not use the color #0000FF anywhere on the characters.</pre><button class="cp sub" data-t="p16">📋 予備の1文を コピー</button></details>
+<h3>sheet08 — ittan(ittan) / hitotsume_kozou(hitotsume_kozou) / kappa(kappa)
+</h3>
+<div class="card"><pre id="p17">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: Ittan-momen: long flying strip of white cloth yokai with small eyes and arms.
+Row 2: Hitotsume-kozou: little bald monk boy with one huge eye, gray kimono, long tongue.
+Row 3: Kappa: green turtle-like river yokai, water dish on head, beak, shell on back, holding a cucumber.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p17">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet08"> できた → 名前 <code>sheet08</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p18">Background: one perfectly flat solid color #0000FF filling the whole canvas (no gradient, no checkerboard). Do not use the color #0000FF anywhere on the characters.</pre><button class="cp sub" data-t="p18">📋 予備の1文を コピー</button></details>
+<h3>sheet09 — nopperabou(nopperabou) / nurikabe(nurikabe) / rokurokubi(rokurokubi)
+</h3>
+<div class="card"><pre id="p19">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: Nopperabou: faceless ghost in a dark blue kimono, smooth blank face with no eyes, nose or mouth.
+Row 2: Nurikabe: big gray plaster wall yokai with small eyes, stubby arms and legs.
+Row 3: Rokurokubi: woman in purple kimono whose very long neck stretches and coils, creepy smile.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p19">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet09"> できた → 名前 <code>sheet09</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p20">Background: one perfectly flat solid color #00FF00 filling the whole canvas (no gradient, no checkerboard). Do not use the color #00FF00 anywhere on the characters.</pre><button class="cp sub" data-t="p20">📋 予備の1文を コピー</button></details>
+<h3>sheet10 — daitengu(daitengu) / yukionna(yukionna) / nekomata(nekomata)
+</h3>
+<div class="card"><pre id="p21">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: Daitengu: big red-faced tengu with a very long nose, black wings, white beard, feather fan, yamabushi clothes.
+Row 2: Yuki-onna: pale snow woman with long black hair, white kimono, icy breath and snowflakes.
+Row 3: Nekomata: two-tailed black and white cat yokai standing upright, glowing eyes, ghost flames.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p21">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet10"> できた → 名前 <code>sheet10</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p22">Background: one perfectly flat solid color #00FFFF filling the whole canvas (no gradient, no checkerboard). Do not use the color #00FFFF anywhere on the characters.</pre><button class="cp sub" data-t="p22">📋 予備の1文を コピー</button></details>
+<h3>sheet11 — nurarihyon(nurarihyon) / gashadokuro(gashadokuro) / ももいろこおに(koni_pink)
+</h3>
+<div class="card"><pre id="p23">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: Nurarihyon: sly old yokai boss with a very large bald head, fancy dark kimono, holding a pipe.
+Row 2: Gashadokuro: gigantic skeleton yokai, huge grinning skull and bony arms, blue ghost flames.
+Row 3: small chibi pink oni imp, one short horn, tiger-striped loincloth, playful.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p23">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet11"> できた → 名前 <code>sheet11</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p24">Background: one perfectly flat solid color #0000FF filling the whole canvas (no gradient, no checkerboard). Do not use the color #0000FF anywhere on the characters.</pre><button class="cp sub" data-t="p24">📋 予備の1文を コピー</button></details>
+<h3>sheet12 — むらさきこおに(koni_purple) / しろおに(shirooni) / ちゃいろおに(chairooni)
+</h3>
+<div class="card"><pre id="p25">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: small chibi lavender oni imp, one short horn, tiger-striped loincloth, sneaky.
+Row 2: white-skinned oni, two horns, red eyes, spiked iron club.
+Row 3: brown oni, two horns, bushy hair, spiked iron club.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p25">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet12"> できた → 名前 <code>sheet12</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p26">Background: one perfectly flat solid color #00FF00 filling the whole canvas (no gradient, no checkerboard). Do not use the color #00FF00 anywhere on the characters.</pre><button class="cp sub" data-t="p26">📋 予備の1文を コピー</button></details>
+<h3>sheet13 — ゆきおに(yukioni) / かみなりおに(kaminarioni) / やみおに(yamioni)
+</h3>
+<div class="card"><pre id="p27">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: ice-blue snow oni with icicles on horns and shoulders, frosty breath, iron club.
+Row 2: teal thunder oni with a ring of taiko drums on its back and small lightning bolts, two horns.
+Row 3: shadow oni, very dark purple, three glowing eyes, dark purple flames, two horns, iron club.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p27">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet13"> できた → 名前 <code>sheet13</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p28">Background: one perfectly flat solid color #FF00FF filling the whole canvas (no gradient, no checkerboard). Do not use the color #FF00FF anywhere on the characters.</pre><button class="cp sub" data-t="p28">📋 予備の1文を コピー</button></details>
+<h3>sheet14 — さまよう れい(ghost_wraith) / ゆうれい(ghost_yurei) / ひとだま(ghost_hitodama)
+</h3>
+<div class="card"><pre id="p29">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: wandering hooded wraith ghost, ragged dark cloak, glowing eyes, wispy tail.
+Row 2: Japanese yurei ghost woman, white burial kimono, long black hair over face, white triangle headband, no feet.
+Row 3: Hitodama: floating blue-white will-o-wisp fireball spirit with a face and a long tail.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p29">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet14"> できた → 名前 <code>sheet14</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p30">Background: one perfectly flat solid color #FF00FF filling the whole canvas (no gradient, no checkerboard). Do not use the color #FF00FF anywhere on the characters.</pre><button class="cp sub" data-t="p30">📋 予備の1文を コピー</button></details>
+<h3>sheet15 — ざしきわらし(zashikiwarashi) / からすてんぐ(karasutengu) / ばけだぬき(tanuki)
+</h3>
+<div class="card"><pre id="p31">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: Zashiki-warashi: spooky child yokai with bob haircut, red kimono, playing with a temari ball.
+Row 2: Karasu-tengu: crow-headed tengu warrior, black feathers, beak, wings, holding a sword.
+Row 3: Bake-danuki: shape-shifting raccoon dog with a leaf on its head and a straw hat, sake bottle.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p31">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet15"> できた → 名前 <code>sheet15</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p32">Background: one perfectly flat solid color #00FFFF filling the whole canvas (no gradient, no checkerboard). Do not use the color #00FFFF anywhere on the characters.</pre><button class="cp sub" data-t="p32">📋 予備の1文を コピー</button></details>
+<h3>sheet16 — きつね(kitsune) / ばけぞうり(bakezouri) / もくもくれん(mokumokuren)
+</h3>
+<div class="card"><pre id="p33">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 3 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: Kitsune: white fox yokai with three tails, red markings, blue fox fire.
+Row 2: Bake-zouri: old straw sandal yokai with one eye, mouth, and two little legs.
+Row 3: Mokumokuren: torn paper sliding door (shoji) with many eyes in the holes.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p33">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet16"> できた → 名前 <code>sheet16</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p34">Background: one perfectly flat solid color #0000FF filling the whole canvas (no gradient, no checkerboard). Do not use the color #0000FF anywhere on the characters.</pre><button class="cp sub" data-t="p34">📋 予備の1文を コピー</button></details>
+<h3>sheet17 — ちびどくろ(chibidokuro) / うみぼうず(umibouzu)
+</h3>
+<div class="card"><pre id="p35">Using @ninjapixel, create a pixel art sprite sheet. Square image.
+Art style: 16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, bold dark 1-pixel outlines, vivid saturated colors, limited palette, simple 2-3 step shading, chibi proportions (big head, small body), spooky-but-cute Japanese yokai theme for a 5-year-old, no blood, no gore.
+Layout: exactly 2 rows x 3 columns grid, all cells the same size.
+Each row is ONE character shown 3 times. Columns from left to right: (1) normal idle pose, menacing; (2) laughing and taunting, mouth wide open; (3) defeated: dizzy swirl eyes, sweat drops, flinching.
+All characters face slightly to the LEFT. Keep each character the same size, design and colors across its row.
+Row 1: Chibi-dokuro: small cute-but-creepy walking skeleton with a big skull.
+Row 2: Umibouzu: gigantic black sea monk rising from dark waves, huge round head, glowing white eyes.
+STRICT LAYOUT RULES: no text, no letters, no numbers, no labels, no captions, no grid lines, no borders, no frames, no UI, no ground, no cast shadows, no glow or particles around the characters. Each character is fully inside its own cell, centered, full body visible, with an empty margin of at least 10% on every side so characters never touch or overlap each other. Make the background transparent.</pre><button class="cp" data-t="p35">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="sheet17"> できた → 名前 <code>sheet17</code></label></div>
+<details><summary>透明にならないときの 予備の1文</summary><pre id="p36">Background: one perfectly flat solid color #00FFFF filling the whole canvas (no gradient, no checkerboard). Do not use the color #00FFFF anywhere on the characters.</pre><button class="cp sub" data-t="p36">📋 予備の1文を コピー</button></details>
+<hr>
+<h2>背景(7枚・縦長・あとからでOK)
+</h2>
+<p>背景は透明にしません。
+</p>
+<h3>bg1
+</h3>
+<div class="card"><pre id="p37">Using @ninjapixel, create a vertical portrait pixel art game background. Art style: 16-bit retro arcade pixel art, chunky visible pixels, limited palette, dark night colors so white text is readable.
+Scene: night mountain path in Japan, full moon, pine trees, stone lanterns.
+No characters, no people, no monsters, no text, no UI. The bottom 35%% is a simple, fairly plain ground area (characters will stand there). Keep the middle area calm and not busy.</pre><button class="cp" data-t="p37">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="bg1"> できた → 名前 <code>bg1</code></label></div>
+<h3>bg2
+</h3>
+<div class="card"><pre id="p38">Using @ninjapixel, create a vertical portrait pixel art game background. Art style: 16-bit retro arcade pixel art, chunky visible pixels, limited palette, dark night colors so white text is readable.
+Scene: spooky oni village at night, thatched huts, red paper lanterns.
+No characters, no people, no monsters, no text, no UI. The bottom 35%% is a simple, fairly plain ground area (characters will stand there). Keep the middle area calm and not busy.</pre><button class="cp" data-t="p38">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="bg2"> できた → 名前 <code>bg2</code></label></div>
+<h3>bg3
+</h3>
+<div class="card"><pre id="p39">Using @ninjapixel, create a vertical portrait pixel art game background. Art style: 16-bit retro arcade pixel art, chunky visible pixels, limited palette, dark night colors so white text is readable.
+Scene: snowy mountain at night, falling snow, frozen trees.
+No characters, no people, no monsters, no text, no UI. The bottom 35%% is a simple, fairly plain ground area (characters will stand there). Keep the middle area calm and not busy.</pre><button class="cp" data-t="p39">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="bg3"> できた → 名前 <code>bg3</code></label></div>
+<h3>bg4
+</h3>
+<div class="card"><pre id="p40">Using @ninjapixel, create a vertical portrait pixel art game background. Art style: 16-bit retro arcade pixel art, chunky visible pixels, limited palette, dark night colors so white text is readable.
+Scene: Onigashima demon island, rocky shore, dark sea, skull-shaped rock.
+No characters, no people, no monsters, no text, no UI. The bottom 35%% is a simple, fairly plain ground area (characters will stand there). Keep the middle area calm and not busy.</pre><button class="cp" data-t="p40">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="bg4"> できた → 名前 <code>bg4</code></label></div>
+<h3>bg5
+</h3>
+<div class="card"><pre id="p41">Using @ninjapixel, create a vertical portrait pixel art game background. Art style: 16-bit retro arcade pixel art, chunky visible pixels, limited palette, dark night colors so white text is readable.
+Scene: haunted graveyard at night, wooden grave markers, green ghost lights, mist.
+No characters, no people, no monsters, no text, no UI. The bottom 35%% is a simple, fairly plain ground area (characters will stand there). Keep the middle area calm and not busy.</pre><button class="cp" data-t="p41">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="bg5"> できた → 名前 <code>bg5</code></label></div>
+<h3>bg6
+</h3>
+<div class="card"><pre id="p42">Using @ninjapixel, create a vertical portrait pixel art game background. Art style: 16-bit retro arcade pixel art, chunky visible pixels, limited palette, dark night colors so white text is readable.
+Scene: gate of the underworld, huge red torii-like hell gate, dark red sky.
+No characters, no people, no monsters, no text, no UI. The bottom 35%% is a simple, fairly plain ground area (characters will stand there). Keep the middle area calm and not busy.</pre><button class="cp" data-t="p42">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="bg6"> できた → 名前 <code>bg6</code></label></div>
+<h3>bg7
+</h3>
+<div class="card"><pre id="p43">Using @ninjapixel, create a vertical portrait pixel art game background. Art style: 16-bit retro arcade pixel art, chunky visible pixels, limited palette, dark night colors so white text is readable.
+Scene: inside hell, lava rivers, fire, rocky cliffs, Enma&#x27;s palace far away.
+No characters, no people, no monsters, no text, no UI. The bottom 35%% is a simple, fairly plain ground area (characters will stand there). Keep the middle area calm and not busy.</pre><button class="cp" data-t="p43">📋 プロンプトを コピー</button></div>
+<div class="name"><label><input type="checkbox" class="done" data-id="bg7"> できた → 名前 <code>bg7</code></label></div>
+</main><div class="bar" id="bar"></div><div class="toast" id="toast">コピーしました</div>
+<script>
+const KEY='ninja-art-done';let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const boxes=[...document.querySelectorAll('.done')];
+function bar(){const c=boxes.filter(b=>b.checked).length;document.getElementById('bar').textContent='できた: '+c+' / '+boxes.length+' 枚'}
+boxes.forEach(b=>{b.checked=!!done[b.dataset.id];b.onchange=()=>{done[b.dataset.id]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}bar()}});bar();
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}}
+document.querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{const ok=await copy(document.getElementById(b.dataset.t).textContent);
+ const t=document.getElementById('toast');t.textContent=ok?'コピーしました':'コピーできませんでした';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1200);
+ if(ok){const o=b.textContent;b.classList.add('ok');b.textContent='✔ コピーしました';setTimeout(()=>{b.classList.remove('ok');b.textContent=o},1500)}});
+</script></body></html>

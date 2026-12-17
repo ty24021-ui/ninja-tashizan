@@ -64,7 +64,7 @@ def cmd_order():
         for m in re.finditer(r"(\w+):\s*\{[^{}]*?name:\s*'([^']+)'", open(P('js', f), encoding='utf-8').read()):
             names[m.group(1)] = m.group(2)
     write_prompts(ch, sheets, names)
-    print('art/sheets.json と docs/ART_PROMPTS.md を作りました(シート %d 枚)' % len(sheets))
+    print('art/sheets.json と docs/ART_PROMPTS.md・docs/prompts.html を作りました(シート %d 枚)' % len(sheets))
 
 
 STYLE = ("16-bit retro arcade game pixel art (SNES era), chunky clearly visible square pixels, "
@@ -86,6 +86,7 @@ def write_prompts(ch, sheets, names):
     a('# Gemini(Nano Banana 3)用 プロンプト集 — にんじゃ さんすう\n')
     a('自動生成: `python3 tools/art.py order`。キャラの説明を変えたいときは `art/characters.json` を直してから作り直します。\n')
     a('Nano Banana 3(2026年12月8日公開)の「透明背景」「1回で複数枚」「カスタムスタイル(@スタイル名)」を使う手順です。\n')
+    a('**コピーボタン付きのページ**: https://ty24021-ui.github.io/ninja-tashizan/docs/prompts.html(スマホでもPCでも使えます)\n')
     a('## 手順のまとめ\n')
     a('1. **にんじゃの見本**(下の 0)を作る。1回で何枚か出るので、いちばん良いものを選ぶ。気に入るまで作り直す。')
     a('2. **スタイルを登録**: 選んだにんじゃ画像(と、採用した「案08」の画像)を参考画像にして、カスタムスタイルを作り、名前を `ninjapixel` にする。以後はプロンプトの `%s` でこの絵柄が呼び出される。' % STYLE_TAG)
@@ -140,6 +141,85 @@ def write_prompts(ch, sheets, names):
         a('```\n')
         a('→ 名前: `%s`\n' % b[0])
     open(P('docs', 'ART_PROMPTS.md'), 'w', encoding='utf-8').write('\n'.join(L))
+    write_prompts_html(L)
+
+
+def write_prompts_html(lines):
+    """ART_PROMPTS.md と同じ内容を、コピーボタン付きのページ(docs/prompts.html)にする"""
+    import html as H
+    def inline(t):
+        t = H.escape(t)
+        t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
+        return re.sub(r'`([^`]+)`', r'<code>\1</code>', t)
+    out, i, n = [], 0, 0
+    while i < len(lines):
+        ln = lines[i]
+        if ln.startswith('```'):
+            j = i + 1
+            while not lines[j].startswith('```'):
+                j += 1
+            n += 1
+            body = '\n'.join(lines[i + 1:j])
+            out.append('<div class="card"><pre id="p%d">%s</pre><button class="cp" data-t="p%d">📋 プロンプトを コピー</button></div>' % (n, H.escape(body), n))
+            i = j + 1
+            continue
+        m = re.match(r'→ 名前: `([^`]+)`(?:\(予備の1文: `(.+)`\))?', ln)
+        if m:
+            sid = m.group(1)
+            out.append('<div class="name"><label><input type="checkbox" class="done" data-id="%s"> できた → 名前 <code>%s</code></label></div>' % (sid, sid))
+            if m.group(2):
+                n += 1
+                out.append('<details><summary>透明にならないときの 予備の1文</summary><pre id="p%d">%s</pre><button class="cp sub" data-t="p%d">📋 予備の1文を コピー</button></details>' % (n, H.escape(m.group(2)), n))
+            i += 1
+            continue
+        if ln.startswith('### '):
+            out.append('<h3>%s</h3>' % inline(ln[4:]))
+        elif ln.startswith('## '):
+            out.append('<h2>%s</h2>' % inline(ln[3:]))
+        elif ln.startswith('# '):
+            out.append('<h1>%s</h1>' % inline(ln[2:]))
+        elif ln.strip() == '---':
+            out.append('<hr>')
+        elif re.match(r'\d+\. ', ln):
+            out.append('<p class="li">%s</p>' % inline(ln))
+        elif ln.strip():
+            out.append('<p>%s</p>' % inline(ln))
+        i += 1
+    page = '''<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>にんじゃ さんすう — Gemini プロンプト集</title>
+<!-- 自動生成: python3 tools/art.py order(手で直さない。元は art/characters.json) -->
+<style>
+body{margin:0;font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;background:#1b1838;color:#f4f1ff;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:16px 14px 120px}
+h1{font-size:22px} h2{font-size:19px;margin-top:28px;color:#ffd54a} h3{font-size:16px;margin:22px 0 6px;color:#9fe0ff}
+p{margin:6px 0} p.li{padding-left:1.2em;text-indent:-1.2em}
+code{background:#2e2a5a;padding:1px 6px;border-radius:5px}
+hr{border:0;border-top:1px solid #3d3870;margin:24px 0}
+.card{background:#262250;border:1px solid #3d3870;border-radius:12px;padding:10px}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;margin:0 0 8px;max-height:130px;overflow:auto;color:#cfc8f5}
+.cp{width:100%;font-size:17px;font-weight:700;padding:12px;border:0;border-radius:10px;background:#ffd54a;color:#1b1838}
+.cp.ok{background:#62d26f} .cp.sub{font-size:14px;padding:9px;background:#b8b0e8}
+.name{margin:8px 0 4px;font-size:15px} .name input{transform:scale(1.4);margin-right:8px}
+details{margin:4px 0 10px;font-size:13px;color:#b8b0e8} details pre{margin-top:6px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#120f2a;border-top:1px solid #3d3870;padding:10px;text-align:center;font-weight:700}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#62d26f;color:#0b2a10;padding:8px 18px;border-radius:20px;font-weight:700;opacity:0;transition:.2s}
+.toast.on{opacity:1}
+</style></head><body><main>
+''' + '\n'.join(out) + '''
+</main><div class="bar" id="bar"></div><div class="toast" id="toast">コピーしました</div>
+<script>
+const KEY='ninja-art-done';let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const boxes=[...document.querySelectorAll('.done')];
+function bar(){const c=boxes.filter(b=>b.checked).length;document.getElementById('bar').textContent='できた: '+c+' / '+boxes.length+' 枚'}
+boxes.forEach(b=>{b.checked=!!done[b.dataset.id];b.onchange=()=>{done[b.dataset.id]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}bar()}});bar();
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}}
+document.querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{const ok=await copy(document.getElementById(b.dataset.t).textContent);
+ const t=document.getElementById('toast');t.textContent=ok?'コピーしました':'コピーできませんでした';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1200);
+ if(ok){const o=b.textContent;b.classList.add('ok');b.textContent='✔ コピーしました';setTimeout(()=>{b.classList.remove('ok');b.textContent=o},1500)}});
+</script></body></html>
+'''
+    open(P('docs', 'prompts.html'), 'w', encoding='utf-8').write(page)
 
 
 # ---------------------------------------------------------------- image processing
