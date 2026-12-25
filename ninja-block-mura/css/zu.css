@@ -1,0 +1,127 @@
+/* 問題の図の見た目。ninja-tashizan の css/style.css から写した。暗い板(.board)の上で見せる。 */
+:root { --gold: #ffcc33; --accent: #ff8a65; --accent2: #4ad0a8; --card-strong: rgba(255,255,255,.16); }
+.dots { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.dot-group { display: grid; gap: 4px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; }
+.hint-num { display: flex; align-items: center; gap: 4px; }
+.ten { width: 18px; height: 34px; border-radius: 5px; font-size: 9px; color: #1b1640; display: grid; place-items: center; writing-mode: vertical-rl; }
+.ten.a { background: #ff8a65; } .ten.b { background: #64d8cb; } .ten.c { background: #c3a6ff; }
+.dot.c { background: #c3a6ff; }
+.hint-none { font-size: 14px; opacity: .55; }
+.dot.a { background: #ff8a65; }
+.dot.b { background: #64d8cb; }
+.dots .plus { font-size: 22px; color: var(--gold); }
+/* もの */
+.items { display: grid; gap: 4px; justify-content: center; }
+.items.plate { background: radial-gradient(ellipse at center, #f4f4f4 0 55%, #cfcfcf 56% 62%, transparent 63%); padding: 18px 26px; }
+.it svg { width: 34px; height: 34px; display: block; }
+.it.gone { position: relative; opacity: .35; }
+.it.gone::after { content: '×'; position: absolute; inset: 0; display: grid; place-items: center; color: #ff5a4a; font-size: 30px; opacity: 1; }
+.it.glow { filter: drop-shadow(0 0 6px #ffe066); }
+.groups { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.gplus { font-size: 28px; color: var(--gold); }
+.match { display: grid; gap: 6px 2px; background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px; }
+.match .mc { width: 30px; height: 30px; }
+.match .mc svg { width: 30px; height: 30px; }
+
+.tenframe { display: grid; grid-template-columns: repeat(5, 36px); gap: 4px; background: #f4efe2; padding: 6px; border-radius: 8px; }
+.tf { width: 36px; height: 36px; background: #fff; border: 2px solid #8a7a60; border-radius: 4px; display: grid; place-items: center; }
+.tf.off { visibility: hidden; }
+.tfd { width: 24px; height: 24px; border-radius: 50%; background: #ff7a5a; }
+.tfd.b { background: #4ab0f0; }
+.cherry { width: 170px; height: 128px; }
+.cherry .cc { fill: #e8344a; stroke: #7a0e1a; stroke-width: 3; }
+.cherry .cc.q { fill: #3a2a6a; stroke: var(--gold); stroke-dasharray: 5 4; }
+.cherry .ct { fill: #fff; font-size: 28px; font-weight: 800; text-anchor: middle; }
+.numboxes { display: flex; gap: 6px; }
+.nb { width: 48px; height: 52px; border-radius: 10px; background: rgba(255,255,255,.14); display: grid; place-items: center; font-size: 28px; }
+.nb.q { border: 3px dashed var(--gold); color: var(--gold); }
+.dots .zero { font-size: 22px; }
+.obj svg { width: 110px; height: 110px; }
+
+/* なんばんめ */
+.lineup { display: flex; align-items: center; gap: 4px; }
+.lu-end { font-size: 13px; line-height: 1.9; writing-mode: horizontal-tb; white-space: nowrap; color: var(--gold); }
+.lu-end .flag { display: block; text-align: center; }
+.lu-row { display: flex; gap: 2px; }
+.lu { background: rgba(255,255,255,.08); border-radius: 10px; padding: 2px; width: 46px; height: 58px; position: relative; }
+.lu svg { width: 100%; height: 100%; }
+.lu.sel { background: rgba(255,204,51,.45); outline: 3px solid var(--gold); }
+.lu.ans { background: rgba(74,208,168,.45); outline: 3px solid var(--accent2); }
+.lu.mark::before { content: '↓'; position: absolute; top: -22px; left: 0; right: 0; text-align: center; color: var(--gold); font-size: 20px; }
+.lineup.vert { flex-direction: column; }
+.lineup.vert .lu-row { flex-direction: column; background: #6a4a2a; padding: 4px; border-radius: 6px; gap: 4px; }
+.lineup.vert .lu { width: 58px; height: 46px; background: #8a6a40; }
+/* まき3 */
+.choices.txt4 { grid-template-columns: repeat(2, 1fr); }
+.choices.clocks .pic svg { width: 100px; height: 100px; }
+.pgraph { display: flex; gap: 10px; align-items: flex-end; background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 10px 4px; }
+.pg-col { display: flex; flex-direction: column; align-items: center; }
+.pg-stack { display: flex; flex-direction: column-reverse; justify-content: flex-start; border-bottom: 2px solid #fff; }
+.pg-it svg { width: 24px; height: 24px; display: block; margin-top: 1px; }
+.pg-label { font-size: 12px; margin-top: 2px; }
+.scatter { position: relative; width: 320px; height: 156px; background: rgba(255,255,255,.08); border-radius: 12px; }
+.sc-it { position: absolute; width: 28px; height: 28px; }
+.sc-it svg { width: 28px; height: 28px; }
+.dten { display: flex; flex-direction: column; gap: 6px; }
+.tenframe.small { grid-template-columns: repeat(5, 28px); padding: 4px; }
+.tenframe.small .tf { width: 28px; height: 28px; }
+.tenframe.small .tfd { width: 18px; height: 18px; }
+.numline { width: 340px; height: 76px; }
+.clock { width: 170px; height: 170px; }
+@media (max-height: 760px) { .clock { width: 140px; height: 140px; } }
+.hint-box .pgraph, .hint-box .dten { margin: 0 auto; display: inline-flex; }
+
+/* まき4 */
+.saku { width: 200px; height: 136px; }
+.saku .st { fill: #fff; font-size: 40px; font-weight: 800; text-anchor: middle; }
+.saku .st.op { fill: var(--gold); }
+.saku .cc { fill: #e8344a; stroke: #7a0e1a; stroke-width: 3; }
+.saku .cc.q { fill: #3a2a6a; stroke: var(--gold); stroke-dasharray: 5 4; }
+.saku .ct { fill: #fff; font-size: 24px; font-weight: 800; text-anchor: middle; }
+.stepb { display: inline-block; background: var(--accent2); color: #10302a; border-radius: 8px; padding: 0 8px; font-size: 14px; line-height: 1.6; vertical-align: middle; }
+.busflow { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.bf { background: rgba(255,255,255,.12); border-radius: 10px; padding: 4px 8px; font-size: 14px; text-align: center; line-height: 1.6; }
+.bf svg { width: 56px; height: 36px; display: block; margin: 0 auto; }
+.bf b { display: block; font-size: 18px; }
+.bf.on { background: rgba(74,208,168,.3); } .bf.off { background: rgba(255,107,74,.3); }
+.busflow .arr { color: var(--gold); font-size: 20px; }
+@media (max-height: 760px) { .saku { width: 160px; height: 109px; } }
+
+.tfd.x { opacity: .3; position: relative; }
+.tfd.x::after { content: '×'; position: absolute; inset: -6px; color: #c62828; font-size: 26px; font-weight: 900; display: grid; place-items: center; opacity: 1; }
+
+/* まき5 */
+.tapes { width: 330px; }
+.glasses { width: 220px; height: 130px; }
+.cups { display: flex; flex-wrap: wrap; gap: 2px; max-width: 300px; justify-content: center; }
+.cups svg { width: 24px; height: 28px; }
+.cmp2 { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.cmp2 .lab { font-size: 15px; line-height: 1.8; }
+.shapes2 { display: flex; gap: 22px; align-items: flex-end; }
+.shapes2 .lab { text-align: center; font-size: 15px; margin-top: 4px; }
+.shapemix { display: grid; grid-template-columns: repeat(5, 40px); gap: 8px; background: rgba(255,255,255,.08); border-radius: 12px; padding: 10px; }
+.shapemix svg { width: 36px; height: 36px; }
+.tensones { display: flex; gap: 14px; align-items: flex-end; background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 12px; }
+.bundles, .ones { display: flex; gap: 4px; }
+.bd svg { width: 20px; height: 56px; } .on svg { width: 6px; height: 56px; }
+.hwin { display: grid; gap: 3px; }
+.hc { height: 38px; background: rgba(255,255,255,.14); border-radius: 6px; display: grid; place-items: center; font-size: 18px; }
+.hc.q { border: 3px dashed var(--gold); color: var(--gold); }
+.ldots { font-size: 26px; letter-spacing: 2px; display: flex; align-items: center; gap: 2px; }
+.ldots .me { color: var(--accent); }
+.ldots .lf { font-size: 14px; color: var(--gold); margin-right: 6px; letter-spacing: 0; }
+@media (max-height: 760px) { .tapes { width: 290px; } .hc { height: 32px; } }
+
+/* にがて・とけいの はり */
+.pill.review { background: rgba(74,208,168,.25); border: 2px solid rgba(74,208,168,.7); }
+.pill.review.off { opacity: .5; }
+.home-row { flex-wrap: wrap; }
+.clockset { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.handsel { display: flex; gap: 8px; }
+.handsel button { padding: 6px 14px; border-radius: 999px; font-size: 15px; background: var(--card-strong); border: 2px solid transparent; }
+.handsel .hs-h.on { background: #1d2a5a; border-color: #8ab4ff; }
+.handsel .hs-m.on { background: #c62828; border-color: #ffb4a3; }
+.clock.interactive { width: 210px; height: 210px; touch-action: none; cursor: pointer; }
+.clock .active { filter: drop-shadow(0 0 4px #ffcc33); }
+.clk-note { font-size: 13px; opacity: .8; line-height: 1.8; }

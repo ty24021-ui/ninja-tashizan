@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>にんじゃ ブロックむら</title>
+<meta name="claude:search" content="ドット絵の忍者で遊ぶ、小学1年生の算数ゲーム。15単元を地図の順に進み、単元の「しれん」に合格するとクナイや刀などの武器が増える。正解すると鬼や妖怪を倒して仲間にし、集めたブロックで和風の村を作る。HPは10で、お肉やおにぎりで回復する。制限時間はなく、続きから始められる。保護者の画面つき。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="images/sprites/ninja-normal.png">
+<link rel="preload" href="images/sprites/ninja-attack.png" as="image">
+<link rel="preload" href="images/sprites/ninja-cheer.png" as="image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/zu.css">
+</head>
+<body data-at="home">
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+  <section data-screen="home" class="scene" hidden>
+    <h1>にんじゃ <span>ブロックむら</span></h1>
+    <p class="bubble" id="home-message"></p>
+    <div class="ground">
+      <span class="hero-box"><img src="images/sprites/ninja-normal.png" alt="" class="hero"><img id="home-weapon" alt=""></span>
+      <div id="parade"></div>
+    </div>
+    <button type="button" class="big" id="start"></button>
+    <button type="button" class="small" id="skip-check">さいしょの たんげんから はじめる</button>
+    <div class="row menu">
+      <button type="button" class="small" id="open-map"><img src="images/buki/chizu.png" alt="">ちず</button>
+      <button type="button" class="small" id="open-weapons"><img src="images/buki/katana.png" alt="">ぶき <span id="weapon-count"></span></button>
+      <button type="button" class="small go-village"><img src="images/mura/yane.png" alt="">むら</button>
+      <button type="button" class="small" id="open-friends"><img src="images/sprites/koni_red-laugh.png" alt="">なかま <span id="friend-count"></span></button>
+      <button type="button" class="small" id="open-stamps"><img src="images/stamp.png" alt="">スタンプ</button>
+    </div>
+    <div class="row">
+      <button type="button" class="link" id="sound"></button>
+      <button type="button" class="link" id="open-parent">おうちの ひと</button>
+    </div>
+  </section>
+
+  <section data-screen="map" class="page" hidden>
+    <header><button type="button" class="small go-home">おうちへ</button><h2>ちず</h2></header>
+    <div id="map"></div>
+  </section>
+
+  <section data-screen="unit" class="scene" hidden>
+    <h2 id="unit-name"></h2>
+    <p class="bubble" id="unit-goal"></p>
+    <img id="unit-weapon" class="weapon-big" alt="">
+    <p class="bubble" id="unit-note"></p>
+    <button type="button" class="big" id="unit-practice">しゅぎょう<small>5もん</small></button>
+    <button type="button" class="big test" id="unit-test">しれん<small>10もん</small></button>
+    <button type="button" class="small go-map">ちずへ</button>
+  </section>
+
+  <section data-screen="quiz" class="quiz" hidden>
+    <header>
+      <button type="button" class="small go-home">おうちへ</button>
+      <ol id="progress" role="img"></ol>
+      <p class="stock"><img src="images/block.png" alt="ブロック"><span id="quiz-blocks"></span></p>
+    </header>
+    <div class="battle">
+      <div class="life">
+        <span id="hearts" role="img"></span>
+        <button type="button" class="small" id="meat"><img src="images/buki/niku.png" alt="おにくを たべる"><span id="meat-count"></span></button>
+      </div>
+      <p class="bubble" id="message" aria-live="polite"></p>
+      <div id="stage" class="arena" aria-hidden="true">
+        <div class="actor ninja"><img alt=""></div>
+        <div class="actor enemy"><img alt=""></div>
+        <canvas class="fx"></canvas>
+      </div>
+      <p class="names"><span id="place"></span><span id="enemy-name"></span></p>
+    </div>
+    <div class="side">
+      <div class="card">
+        <p id="text"></p>
+        <div id="picture"></div>
+        <div id="equation"></div>
+        <div id="hint" aria-live="polite"></div>
+      </div>
+      <div class="answers">
+        <div id="choices"></div>
+        <div id="keypad"></div>
+        <button type="button" class="big" id="decide">これに する</button>
+        <button type="button" class="big" id="next">つぎへ</button>
+      </div>
+    </div>
+  </section>
+
+  <section data-screen="down" class="scene" hidden>
+    <h2>ゲームオーバー！</h2>
+    <p class="bubble">だいじょうぶ。 ブロックも なかまも ぶきも、 なくならないよ。</p>
+    <div class="down-art"><img src="images/sprites/ninja-normal.png" alt="" class="hero lying"><img src="images/buki/onigiri.png" alt="" id="onigiri"></div>
+    <button type="button" class="big" id="revive">おにぎりを たべて ふっかつ！</button>
+  </section>
+
+  <section data-screen="finish" class="scene" hidden>
+    <h2 id="finish-title"></h2>
+    <div id="prize" class="prize"><img class="weapon-big" id="prize-weapon" alt=""></div>
+    <img src="images/sprites/ninja-cheer.png" alt="" class="hero hopping" id="finish-hero">
+    <p class="bubble" id="finish-message"></p>
+    <p id="finish-stamp" class="bubble"><img src="images/stamp.png" alt=""> スタンプを 1こ もらったよ！</p>
+    <button type="button" class="big" id="finish-main"></button>
+    <div class="row">
+      <button type="button" class="small go-village">むらを つくる</button>
+      <button type="button" class="small go-map">ちずへ</button>
+      <button type="button" class="small go-home">おうちへ</button>
+    </div>
+  </section>
+
+  <section data-screen="weapons" class="page" hidden>
+    <header><button type="button" class="small go-home">おうちへ</button><h2>ぶき</h2></header>
+    <p class="bubble" id="weapon-message"></p>
+    <div id="dojo" class="arena" aria-hidden="true">
+      <div class="actor ninja"><img alt=""></div>
+      <div class="actor enemy"><img alt=""></div>
+      <canvas class="fx"></canvas>
+    </div>
+    <div id="weapons"></div>
+  </section>
+
+  <section data-screen="village" class="page" hidden>
+    <header><button type="button" class="small go-home">おうちへ</button><h2>ブロックむら</h2></header>
+    <div id="village"></div>
+  </section>
+
+  <section data-screen="friends" class="page" hidden>
+    <header><button type="button" class="small go-home">おうちへ</button><h2>なかま</h2></header>
+    <p class="bubble" id="friends-message"></p>
+    <div id="friends"></div>
+  </section>
+
+  <section data-screen="stamps" class="scene" hidden>
+    <h2>スタンプ</h2>
+    <p class="bubble" id="stamp-message"></p>
+    <ol id="stamp-card" role="img"></ol>
+    <p class="bubble" id="reward"></p>
+    <button type="button" class="small go-home">おうちへ</button>
+  </section>
+
+  <section data-screen="parent" class="page adult" hidden>
+    <header><button type="button" class="small go-home">おうちへ</button><h2>保護者の画面</h2></header>
+    <div id="parent"></div>
+  </section>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
