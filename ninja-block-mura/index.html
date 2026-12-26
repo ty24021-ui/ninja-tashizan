@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>にんじゃ ブロックむら</title>
-<meta name="claude:search" content="ドット絵の忍者で遊ぶ、小学1年生の算数ゲーム。15単元を地図の順に進み、単元の「しれん」に合格するとクナイや刀などの武器が増える。正解すると鬼や妖怪を倒して仲間にし、集めたブロックで和風の村を作る。HPは10で、お肉やおにぎりで回復する。制限時間はなく、続きから始められる。保護者の画面つき。">
+<meta name="claude:search" content="ドット絵の忍者で遊ぶ、小学1年生の算数ゲーム。15単元を地図の順に進み、単元の「しれん」に合格するとクナイや刀などの武器が増える。正解すると鬼や妖怪を倒して仲間にし、集めたブロックで和風の村を作って広げる。お城や温泉を建て、仲間のお願いをかなえる。HPは10で、お肉やおにぎりで回復する。制限時間はなく、続きから始められる。保護者の画面つき。">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="icon" href="images/sprites/ninja-normal.png">
 <link rel="preload" href="images/sprites/ninja-attack.png" as="image">
 <link rel="preload" href="images/sprites/ninja-cheer.png" as="image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/zu.css">
+<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/zu.css?v=4">
 </head>
 <body data-at="home">
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -28,7 +28,7 @@
     <div class="row menu">
       <button type="button" class="small" id="open-map"><img src="images/buki/chizu.png" alt="">ちず</button>
       <button type="button" class="small" id="open-weapons"><img src="images/buki/katana.png" alt="">ぶき <span id="weapon-count"></span></button>
-      <button type="button" class="small go-village"><img src="images/mura/yane.png" alt="">むら</button>
+      <button type="button" class="small go-village"><img src="images/mura/yane.png" alt="">むら<span id="wish-mark" class="mark">おねがい</span></button>
       <button type="button" class="small" id="open-friends"><img src="images/sprites/koni_red-laugh.png" alt="">なかま <span id="friend-count"></span></button>
       <button type="button" class="small" id="open-stamps"><img src="images/stamp.png" alt="">スタンプ</button>
     </div>
@@ -144,6 +144,7 @@
     <div id="parent"></div>
   </section>
 </main>
-<script type="module" src="js/main.js"></script>
+<script type="importmap">{"imports":{"./js/buki.js":"./js/buki.js?v=4","./js/e.js":"./js/e.js?v=4","./js/hogosha.js":"./js/hogosha.js?v=4","./js/kiroku.js":"./js/kiroku.js?v=4","./js/mondai.js":"./js/mondai.js?v=4","./js/mura-data.js":"./js/mura-data.js?v=4","./js/mura-kimari.js":"./js/mura-kimari.js?v=4","./js/mura.js":"./js/mura.js?v=4","./js/oto.js":"./js/oto.js?v=4","./js/shugyo.js":"./js/shugyo.js?v=4","./js/tangen.js":"./js/tangen.js?v=4","./js/teki.js":"./js/teki.js?v=4","./js/waza.js":"./js/waza.js?v=4","./js/zu.js":"./js/zu.js?v=4"}}</script>
+<script type="module" src="js/main.js?v=4"></script>
 </body>
 </html>

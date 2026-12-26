@@ -3,7 +3,7 @@ import { el } from "./e.js";
 import { showGate, showParent } from "./hogosha.js";
 import { MAX_HP, load, save as store, today } from "./kiroku.js";
 import { showQuestion as drawQuestion } from "./mondai.js";
-import { showVillage } from "./mura.js";
+import { closeVillage, showVillage } from "./mura.js";
 import { play } from "./oto.js";
 import * as game from "./shugyo.js";
 import { UNITS } from "./tangen.js";
@@ -41,6 +41,7 @@ function show(name) {
   timers.forEach(clearTimeout);
   timers = [];
   visit += 1;
+  closeVillage();
   for (const screen of document.querySelectorAll("[data-screen]")) {
     screen.hidden = screen.dataset.screen !== name;
   }
@@ -78,6 +79,7 @@ function showHome() {
     ...state.friends.slice(-4).map((id) => el("img", { src: sprite(id, "laugh"), alt: "" })),
   );
   $("friend-count").textContent = state.friends.length;
+  $("wish-mark").hidden = !state.friends.length || state.wishWait;
   $("weapon-count").textContent = game.ownedWeapons(state).length;
   $("sound").textContent = state.settings.sound ? "おと あり" : "おと なし";
   show("home");
@@ -490,8 +492,8 @@ function showFriends() {
 // ---- はじまり ----
 
 const openVillage = () => {
-  showVillage($("village"), state, save, sound);
   show("village");
+  showVillage($("village"), state, save, sound);
 };
 const app = {
   get state() {

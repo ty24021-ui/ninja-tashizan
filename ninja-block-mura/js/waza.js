@@ -9,7 +9,7 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const DOT = 3; // 粒の1ドットの大きさ(px)
 
 // ---- 粒を描くところ。小さく描いて、くっきり拡大する ----
-class Particles {
+export class Particles {
   constructor(canvas) {
     this.canvas = canvas;
     this.pen = canvas.getContext("2d");

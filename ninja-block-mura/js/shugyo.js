@@ -177,6 +177,7 @@ function finish(state, date) {
   const { mode, unit, good } = state.run;
   const { id } = UNITS[unit];
   state.run = null;
+  state.wishWait = false; // 次のお願いが来る
   const result = { mode, unit, good, weapon: null, passed: false, ready: false, stamped: false };
   if (mode === "practice") {
     state.clears[id] = (state.clears[id] ?? 0) + 1;

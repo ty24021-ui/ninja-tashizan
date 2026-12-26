@@ -72,6 +72,8 @@ button:active:not(:disabled) { transform: translateY(3px); }
 .menu .small { display: flex; align-items: center; gap: 8px; min-height: 60px; }
 .menu .small { justify-content: center; }
 .menu img { width: 32px; height: 32px; object-fit: contain; }
+.menu .small { position: relative; }
+.mark { position: absolute; right: -6px; top: -14px; padding: 0 8px; background: #ff7a9a; border: 2px solid var(--line); border-radius: 8px; font-size: 13px; animation: beat .8s steps(2) infinite; }
 .link { min-height: 48px; padding: 6px 16px; border-radius: 8px; background: #11162bcc; color: var(--white); font-size: 16px; }
 .stock { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 12px; }
 .stock img { width: 1.4em; }
@@ -231,24 +233,114 @@ ruby rt { font-size: .5em; }
 /* 村 */
 .page > header { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
 .page h2 { font-size: clamp(26px, 5vmin, 40px); }
-#village { display: grid; gap: 10px; justify-items: center; }
-#village .bubble { width: min(100%, 640px); padding: 6px 14px; text-align: center; }
-.village { display: grid; grid-template-columns: repeat(8, 1fr); width: min(100%, 58svh, 640px); border: 4px solid var(--white); background: var(--night) center 88% / cover no-repeat; image-rendering: pixelated; overflow: hidden; box-shadow: var(--step); }
-.cell { position: relative; aspect-ratio: 1; padding: 0; background: none; box-shadow: inset 0 0 0 1px #fff8e62e; }
+#village { display: grid; gap: 8px; justify-items: center; }
+/* 道具を下まで見ても、村とことばは見えたままにする */
+.stage { position: sticky; top: 4px; z-index: 5; display: grid; justify-items: center; gap: 8px; width: min(100%, 640px); }
+.stage .say-row { display: flex; align-items: stretch; gap: 8px; width: 100%; }
+.stage .bubble { flex: 1; display: grid; place-items: center; min-height: 54px; padding: 4px 10px; text-align: center; font-size: .82em; line-height: 1.4; }
+.stage .stock { flex: none; font-size: .95em; padding: 4px 12px; }
+#village .top { width: min(100%, 640px); justify-content: center; }
+.modes { display: flex; }
+.modes .tab { flex: none; min-width: 84px; border: 3px solid var(--line); border-radius: 8px; }
+.modes .tab[aria-pressed="true"] { background: var(--main); }
+.world-box { position: relative; width: min(100%, 58svh, 640px); border: 4px solid var(--white); box-shadow: var(--step); background: var(--night); }
+.world { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.world-box .fx { position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+.strip { position: relative; display: flex; }
+.village { position: relative; flex: none; width: calc(100% / var(--lands)); display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; background: center 88% / cover no-repeat; image-rendering: pixelated; scroll-snap-align: start; }
+.new-land { grid-template-columns: 1fr; align-content: center; justify-items: center; gap: 12px; padding: 12px; text-align: center; box-shadow: inset 0 0 0 100vmax #11162b99, inset 0 0 0 4px var(--yellow); }
+.new-land .big { min-width: 0; font-size: 1.05em; }
+.new-land .big:disabled, .plan-card button:disabled { filter: grayscale(.9); opacity: .7; }
+.small-text { font-size: .85em; }
+.cell { position: relative; aspect-ratio: 1; padding: 0; background: none; }
+[data-mode="make"] .cell { box-shadow: inset 0 0 0 1px #fff8e62e; }
 .cell:active:not(:disabled) { transform: none; background: #fff8e655; }
+.cell:focus-visible { outline-offset: -4px; z-index: 3; }
 .cell img { display: block; width: 100%; height: 100%; pointer-events: none; }
 /* 仲間は1マスより少し大きく、上にはみ出す */
 .cell .friend { position: absolute; z-index: 1; left: -20%; bottom: 0; width: 140%; height: 140%; max-width: none; object-fit: contain; object-position: bottom; }
+.pop { animation: pop .25s steps(4); }
+@keyframes pop { from { transform: scale(.3); } 70% { transform: scale(1.2); } }
+/* 村の物の、いつもの動き */
+.k-hana img, .k-momiji img, .k-take img { transform-origin: bottom; animation: sway 3s steps(6) infinite; }
+.k-hikari img, .k-koinobori img, .k-omen img, .k-tako img { transform-origin: top left; animation: sway 2s steps(6) infinite; }
+.k-tourou img, .k-kin img, .k-houseki img, .k-hoshi img, .k-tsuki img, .k-niji img { animation: glow 2.4s steps(6) infinite; }
+.k-mizu img, .k-ike img, .k-maguma img { animation: ripple 2s steps(4) infinite; }
+.k-neko img, .k-yukidaruma img { transform-origin: bottom; animation: squash 1.6s steps(3) infinite; }
+.k-koma img { animation: wobble .5s steps(4) infinite; }
+@keyframes glow { 50% { filter: brightness(1.35); } }
+@keyframes ripple { 50% { filter: brightness(1.18) hue-rotate(8deg); } }
+@keyframes wobble { 25% { transform: rotate(-8deg) scaleX(.8); } 75% { transform: rotate(8deg) scaleX(.8); } }
+.swing { animation: swing .6s steps(8); z-index: 2; }
+@keyframes swing { 25% { transform: scale(1.08) rotate(-3deg); } 60% { transform: scale(1.05) rotate(3deg); } }
+/* 大きな建物 */
+.building { position: absolute; z-index: 1; padding: 0; background: none; transform-origin: bottom; }
+.building:active:not(:disabled) { transform: none; }
+.building > .plan, .building > .made { position: absolute; inset: 0; width: 100%; height: 100%; }
+.building .plan { filter: brightness(0) invert(1); opacity: .28; }
+.building .tag { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); padding: 0 8px; background: var(--white); border: 2px solid var(--line); border-radius: 6px; font-size: 14px; white-space: nowrap; }
+.building.done .plan { display: none; }
+.wheel { position: absolute; right: 0; bottom: 14%; width: 32%; animation: turn 6s steps(48) infinite; }
+.bather { position: absolute; left: 32%; bottom: 6%; width: 24%; height: 36%; object-fit: cover; object-position: top; animation: bob 1.4s steps(3) infinite; }
+.gate { position: absolute; left: 39.3%; top: 53%; width: 22%; height: 32%; overflow: hidden; }
+.gate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.gate .door { object-fit: fill; transition: transform .5s steps(6); transform-origin: left; }
+.open .door { transform: scaleX(.12); }
+.open .hidden-ninja { animation: bob .6s steps(3) infinite; }
+/* 歩く仲間 */
+.walker { position: absolute; z-index: 4; width: calc(100% / 8 / var(--lands)); aspect-ratio: 1; padding: 0; background: none; transition: left .9s linear, top .45s ease-in-out; }
+.walker > img { position: absolute; left: -20%; bottom: 0; width: 140%; height: 140%; max-width: none; object-fit: contain; object-position: bottom; transform: scaleX(var(--way, 1)); animation: step .6s steps(3) infinite; transform-origin: bottom; }
+@keyframes step { 50% { translate: 0 -6%; rotate: 3deg; } }
+.walker.jump > img { animation: leap .5s steps(6); }
+@keyframes leap { 50% { translate: 0 -55%; } }
+.walker.dance { z-index: 5; }
+.walker.dance > img { animation: whirl .95s steps(10) 2; }
+@keyframes whirl { 25% { translate: 0 -70%; rotate: 180deg; } 50% { translate: 0 0; rotate: 360deg; } 65% { translate: -25% 0; rotate: 345deg; } 85% { translate: 25% 0; rotate: 375deg; } 100% { rotate: 360deg; } }
+.talk { position: absolute; z-index: 5; left: 0; bottom: 145%; padding: 3px 9px; background: #fff; border: 2px solid var(--line); border-radius: 8px; font-size: 13px; line-height: 1.35; white-space: nowrap; pointer-events: none; }
+.talk.left { left: auto; right: 0; }
+.talk.below { bottom: auto; top: 105%; }
+/* お願い */
+.wish { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; width: min(100%, 640px); padding: 6px 12px; background: #ffe9f0; border: 3px solid var(--line); border-radius: 8px; font-size: .85em; }
+.wish > img { width: 44px; height: 44px; object-fit: contain; }
+.part { display: inline-flex; align-items: center; gap: 6px; }
+.part img { width: 28px; height: 28px; }
+.part.ok { padding: 0 8px; background: #b8ecb0; border-radius: 8px; }
+/* 村の算数 */
+.ask { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 14px; background: #0b0d1ab0; }
+.ask-card { display: grid; justify-items: center; gap: 12px; width: min(100%, 520px); max-height: 94svh; overflow: auto; padding: 18px; background: var(--white); border: 4px solid var(--line); border-radius: 10px; text-align: center; line-height: 1.6; animation: pop .25s steps(5); }
+.ask-blocks { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 330px; }
+.ask-blocks img { width: 26px; height: 26px; }
+.ask-blocks .group { display: flex; gap: 4px; padding: 5px; border: 2px dashed #8d7a52; border-radius: 6px; }
+.ask-blocks.hinting .gone { opacity: .22; }
+.ten-pack { display: grid; grid-template-columns: repeat(5, 9px); gap: 1px; padding: 3px; background: #ecdcb2; border: 2px solid var(--line); }
+.ten-pack img { width: 9px; height: 9px; }
+.ask-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+.ask-choices .choice { font-size: 34px; line-height: 1.1; }
+.gift { width: 110px; height: 110px; object-fit: contain; animation: hop 1s steps(5) infinite; }
+/* 道具箱 */
 .toolbox { width: min(100%, 720px); }
-.tabs { display: flex; gap: 6px; }
-.tab { flex: 1; min-height: 48px; border-bottom: 0; border-radius: 8px 8px 0 0; background: #a9a08c; }
-.tab[aria-pressed="true"] { background: #ecdcb2; }
+.tabs { display: flex; gap: 4px; }
+.tab { flex: 1; min-height: 48px; padding: 4px 6px; background: #a9a08c; font-size: .85em; white-space: nowrap; }
+.tabs .tab { border-bottom: 0; border-radius: 8px 8px 0 0; }
+.tabs .tab[aria-pressed="true"] { background: #ecdcb2; }
 .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; padding: 8px; background: #ecdcb2; border: 3px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; }
-.tool { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 66px; padding: 4px 2px; font-size: 13px; letter-spacing: -.03em; line-height: 1.2; }
+.tools.building { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.tool { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 66px; padding: 4px 2px; font-size: 13px; letter-spacing: -.03em; line-height: 1.2; text-align: center; }
 .tool img, .undo { width: 34px; height: 34px; object-fit: contain; line-height: 34px; font-size: 28px; }
 .tool img.friend { width: 52px; height: 52px; }
-.tool[aria-pressed="true"] { background: var(--yellow); box-shadow: inset 0 0 0 3px var(--red); }
+.tool[aria-pressed="true"], .plan-card [aria-pressed="true"] { background: var(--yellow); box-shadow: inset 0 0 0 3px var(--red); }
+.locked-item { background: #cfcabb; }
+.price { padding: 0 8px; background: var(--main); border-radius: 6px; }
+.unknown-item img { filter: brightness(0); opacity: .4; }
 .empty { grid-column: span 3; align-self: center; font-size: 16px; }
+.plan-card { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 10px; padding: 8px; background: var(--white); border: 3px solid var(--line); border-radius: 8px; font-size: 15px; }
+.plan-card > img { width: 96px; height: 84px; object-fit: contain; }
+.plan-card > div { display: grid; gap: 4px; }
+.plan-card .bar { width: 100%; }
+.plan-card .bar span { background: var(--main); }
+.plan-card .row { justify-content: flex-start; gap: 6px; }
+.plan-card .small { min-height: 44px; padding: 4px 10px; font-size: 15px; }
+.plan-card .add { background: var(--main); box-shadow: inset 0 -4px 0 #d9600f, var(--step); }
 
 /* なかま */
 #friends-message { text-align: center; }
@@ -297,9 +389,10 @@ summary { min-height: 44px; padding: 8px 0; cursor: pointer; }
   .quiz { display: grid; grid-template: auto 1fr / 1fr 1fr; gap: 12px 20px; }
   .quiz header { grid-column: 1 / -1; }
   #map { grid-template-columns: 1fr 1fr; align-items: start; }
-  #village { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  #village { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(4, auto) 1fr; align-items: start; column-gap: 14px; }
   #village > * { grid-column: 2; }
-  #village > .village { grid-area: 1 / 1 / 5 / 2; width: min(50vw, 78svh, 640px); }
+  #village > .stage { grid-area: 1 / 1 / 6 / 2; width: min(50vw, 100svh - 142px, 640px); }
+  .world-box { width: 100%; }
 }
 @media (max-width: 500px) {
   .menu { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; }
